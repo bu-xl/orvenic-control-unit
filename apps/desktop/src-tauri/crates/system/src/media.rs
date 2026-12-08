@@ -65,47 +65,26 @@ impl NowPlaying {
     }
 }
 
+/// 맥 15.4부터 MediaRemote는 Apple이 서명하지 않은 프로세스에는 빈 값(재생 아님, pid 0)을 준다(직접 dlopen해 확인).
+/// → Apple 서명 도구인 osascript(JXA)로 읽는다. 한 번에 약 0.1초.
 #[cfg(target_os = "macos")]
 fn now_playing() -> Option<NowPlaying> {
-    use block2::RcBlock;
-    use std::ffi::{c_char, c_void};
-    use std::sync::mpsc;
-    use std::time::Duration;
+    const SCRIPT: &str = "ObjC.import('Foundation');\
+        $.NSBundle.bundleWithPath('/System/Library/PrivateFrameworks/MediaRemote.framework/').load;\
+        const R = $.NSClassFromString('MRNowPlayingRequest');\
+        const p = R.localNowPlayingPlayerPath;\
+        `${R.localIsPlaying ? 1 : 0} ${p.isNil() ? 0 : p.client.processIdentifier}`;";
+    let out = std::process::Command::new("/usr/bin/osascript").args(["-l", "JavaScript", "-e", SCRIPT]).output().ok()?;
+    parse_osascript(&String::from_utf8_lossy(&out.stdout))
+}
 
-    extern "C" {
-        fn dlopen(path: *const c_char, mode: i32) -> *mut c_void;
-        fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
-        fn dispatch_get_global_queue(identifier: isize, flags: usize) -> *mut c_void;
-    }
-    type GetPid = unsafe extern "C" fn(*mut c_void, &block2::Block<dyn Fn(i32)>);
-    // ObjC BOOL은 1바이트(arm64: bool, x86_64: signed char) → u8로 받아 0이 아니면 참.
-    type GetPlaying = unsafe extern "C" fn(*mut c_void, &block2::Block<dyn Fn(u8)>);
-
-    unsafe {
-        let lib = dlopen(c"/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote".as_ptr(), 1);
-        if lib.is_null() {
-            return None;
-        }
-        let pid_fn = dlsym(lib, c"MRMediaRemoteGetNowPlayingApplicationPID".as_ptr());
-        let playing_fn = dlsym(lib, c"MRMediaRemoteGetNowPlayingApplicationIsPlaying".as_ptr());
-        if pid_fn.is_null() || playing_fn.is_null() {
-            return None;
-        }
-        let queue = dispatch_get_global_queue(0, 0);
-        let wait = Duration::from_secs(1);
-
-        let (tx, rx) = mpsc::channel();
-        let block = RcBlock::new(move |playing: u8| { let _ = tx.send(playing != 0); });
-        std::mem::transmute::<*mut c_void, GetPlaying>(playing_fn)(queue, &block);
-        if !rx.recv_timeout(wait).ok()? {
-            return None;
-        }
-        let (tx, rx) = mpsc::channel();
-        let block = RcBlock::new(move |pid: i32| { let _ = tx.send(pid); });
-        std::mem::transmute::<*mut c_void, GetPid>(pid_fn)(queue, &block);
-        let pid = rx.recv_timeout(wait).ok().filter(|p| *p > 0)?;
-        Some(NowPlaying { pid: Some(pid as u32), app_id: None })
-    }
+/// "1 10914" → 재생 중, pid 10914. 재생 중이 아니거나 pid를 모르면 None.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn parse_osascript(out: &str) -> Option<NowPlaying> {
+    let mut it = out.split_whitespace();
+    let playing = it.next()? == "1";
+    let pid: u32 = it.next()?.parse().ok()?;
+    (playing && pid > 0).then_some(NowPlaying { pid: Some(pid), app_id: None })
 }
 
 #[cfg(windows)]
@@ -136,6 +115,22 @@ mod tests {
         let started = std::time::Instant::now();
         assert_eq!(app_states(&apps), vec![("x".to_string(), AppState::Closed)]);
         assert!(started.elapsed() < std::time::Duration::from_secs(3));
+    }
+
+    #[test]
+    fn parses_now_playing_output() {
+        assert_eq!(parse_osascript("1 10914\n").and_then(|n| n.pid), Some(10914));
+        assert!(parse_osascript("0 10914").is_none());
+        assert!(parse_osascript("1 0").is_none());
+        assert!(parse_osascript("").is_none());
+    }
+
+    /// 실제로 뭔가 재생 중일 때만 의미 있다: `cargo test -- --ignored reads_now_playing --nocapture`
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore]
+    fn reads_now_playing() {
+        eprintln!("{:?}", now_playing());
     }
 
     #[test]
