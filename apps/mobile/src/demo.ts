@@ -38,6 +38,12 @@ export function demoBackend(locale: Locale): MobileBackend {
     account: {
       current: async () => null,
       signIn: async (provider) => ({ provider, userId: 'demo-user' }),
+      // 데모: 코드를 보내지 않고, 6자리 숫자면 무엇이든 통과한다.
+      emailStart: async () => {},
+      emailVerify: async (_email, code) => {
+        if (!/^\d{6}$/.test(code)) throw new Error('bad_code');
+        return { provider: 'email', userId: 'demo-user' };
+      },
       signOut: async () => {},
     },
   };

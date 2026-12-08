@@ -237,3 +237,116 @@ html[data-view='flyout'] .mac-popover > :not(.ambient) { position: relative; z-i
 }
 .win-btn[aria-pressed='true'], .mac-btn[aria-pressed='true'] { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: var(--brand-accent-bright, #ffbe42); }
 .exec-step-row .meta-tag { margin-left: 6px; }
+
+/* ── 인트로 → 로그인 → 메인 (intro.tsx). 타이밍은 모바일과 같다: 560ms 키 눌림, 1250~1370ms 나머지 키, 2300ms 끝 ── */
+.intro {
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --px: 0;
+  --py: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #07090e;
+  color: #eef1f6;
+  display: grid;
+  place-items: center;
+  transition: opacity 420ms var(--out) 380ms;
+}
+.intro[data-phase='splash'] { cursor: pointer; }
+.intro-field { position: absolute; inset: 0; pointer-events: none; }
+.glow {
+  position: absolute;
+  width: 115vmax;
+  height: 115vmax;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  scale: 0.25;
+  transition: left 520ms var(--in-out), top 520ms var(--in-out), scale 520ms var(--in-out);
+}
+.glow.amber { left: calc(50% - 32px); top: calc(44% - 32px); background: radial-gradient(closest-side, rgb(255 178 62 / 0.9), rgb(255 178 62 / 0.34) 45%, transparent); animation: glow-on 900ms var(--out) 560ms forwards; }
+.glow.cool { left: 86%; top: 70%; background: radial-gradient(closest-side, rgb(128 172 255 / 0.55), rgb(128 172 255 / 0.2) 45%, transparent); animation: glow-on 900ms var(--out) 1250ms forwards; }
+.glow.warm { left: 14%; top: 86%; background: radial-gradient(closest-side, rgb(255 214 168 / 0.5), rgb(255 214 168 / 0.18) 45%, transparent); animation: glow-on 900ms var(--out) 1320ms forwards; }
+.glow.lamp { left: var(--lamp-x); top: var(--lamp-y); width: 60vmax; height: 60vmax; scale: 1; background: radial-gradient(closest-side, rgb(255 178 62 / 0.75), rgb(255 178 62 / 0.25) 45%, transparent); transition: left 400ms var(--out), top 400ms var(--out), opacity 600ms var(--out); }
+@keyframes glow-on { to { opacity: 1; scale: 1; } }
+
+/* 로그인: 인트로의 빛이 그대로 떠다니고, 포인터 반대쪽으로 아주 조금 밀려 깊이감을 준다. */
+.intro[data-phase='login'] .glow.amber { animation: glow-on 900ms var(--out) 560ms forwards, drift-a 9s ease-in-out 600ms infinite alternate; }
+.intro[data-phase='login'] .glow.cool { animation: glow-on 900ms var(--out) 1250ms forwards, drift-b 11s ease-in-out 600ms infinite alternate; }
+.intro[data-phase='login'] .glow.warm { animation: glow-on 900ms var(--out) 1320ms forwards, drift-c 13s ease-in-out 600ms infinite alternate; }
+.intro[data-phase='login'] .glow.lamp { opacity: 0.55; }
+.intro[data-phase='login'] .intro-field { transform: translate(calc(var(--px) * -36px), calc(var(--py) * -36px)); transition: transform 600ms var(--out); }
+@keyframes drift-a { to { translate: calc(-50% + 18vw) calc(-50% + 10vh); } }
+@keyframes drift-b { to { translate: calc(-50% - 14vw) calc(-50% - 10vh); } }
+@keyframes drift-c { to { translate: calc(-50% + 16vw) calc(-50% - 7vh); } }
+
+/* 로고: 네 키가 놓이는 간격은 점점 줄어든다(0·70·120·150ms). 왼쪽 위 키만 눌린다. */
+.intro-block { position: relative; display: flex; flex-direction: column; align-items: center; transition: transform 600ms var(--in-out); }
+.intro-keys { display: grid; grid-template-columns: 54px 54px; gap: 10px; }
+.ik { width: 54px; height: 54px; border-radius: 15px; background: #f3f5f9; display: grid; place-items: center; color: #0b0e14; opacity: 0; scale: 0.9; animation: key-in 420ms var(--out) forwards; }
+.ik svg { opacity: 0; }
+.k0 { animation: key-in 420ms var(--out) forwards, key-press 430ms var(--out) 450ms, key-lit 160ms var(--out) 560ms forwards; }
+.k1 { animation-delay: 70ms; animation: key-in 420ms var(--out) 70ms forwards, key-lit 380ms var(--out) 1250ms forwards; --lit: #dce7ff; }
+.k2 { animation: key-in 420ms var(--out) 120ms forwards, key-lit 380ms var(--out) 1320ms forwards; --lit: #ffebd6; }
+.k3 { animation: key-in 420ms var(--out) 150ms forwards, key-lit 380ms var(--out) 1370ms forwards; --lit: #fff1d6; }
+.k0 { --lit: #f59e0b; }
+.k1 svg { animation: fade-in 380ms var(--out) 1250ms forwards; }
+.k2 svg { animation: fade-in 380ms var(--out) 1320ms forwards; }
+.k3 svg { animation: fade-in 380ms var(--out) 1370ms forwards; }
+@keyframes key-in { to { opacity: 1; scale: 1; } }
+@keyframes key-press { 0% { scale: 1; } 25% { scale: 0.88; } 100% { scale: 1; } }
+@keyframes key-lit { to { background: var(--lit); } }
+@keyframes fade-in { to { opacity: 1; } }
+.intro-words { display: flex; flex-direction: column; align-items: center; margin-top: 26px; opacity: 0; translate: 0 8px; animation: rise-in 450ms var(--out) 700ms forwards; }
+.intro-brand { font-size: 12px; font-weight: 600; letter-spacing: 3.2px; color: rgb(238 241 246 / 0.66); }
+.intro-product { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; margin-top: 4px; }
+.intro-tagline { margin-top: 10px; font-size: 15px; color: rgb(238 241 246 / 0.66); opacity: 0; translate: 0 6px; animation: rise-in 450ms var(--out) 820ms forwards; transition: opacity 200ms var(--out); }
+@keyframes rise-in { to { opacity: 1; translate: 0 0; } }
+
+/* 로고는 그대로 위로 올라가 로그인의 머리가 된다. */
+.intro[data-phase='login'] .intro-block,
+.intro[data-phase='leaving'] .intro-block { transform: translateY(calc(-50vh + 108px)) scale(0.62); }
+.intro[data-phase='login'] .intro-tagline,
+.intro[data-phase='leaving'] .intro-tagline { opacity: 0 !important; animation: none; }
+
+.intro-login { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; width: min(380px, calc(100% - 48px)); transition: opacity 180ms var(--out); }
+.il-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; opacity: 0; animation: rise-12 480ms var(--out) 150ms forwards; }
+.il-sub { margin-top: 8px; font-size: 14px; line-height: 1.45; color: rgb(238 241 246 / 0.66); opacity: 0; animation: rise-8 480ms var(--out) 210ms forwards; }
+.il-steps { margin-top: 22px; min-height: 164px; }
+.il-stack { display: grid; gap: 10px; }
+.il-stack > * { opacity: 0; animation: rise-8 480ms var(--out) forwards; }
+.il-stack > :nth-child(1) { animation-delay: 260ms; }
+.il-stack > :nth-child(2) { animation-delay: 300ms; }
+.il-stack > :nth-child(3) { animation-delay: 330ms; }
+.il-enter > * { animation: slide-in 260ms var(--out) forwards !important; }
+@keyframes rise-12 { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes rise-8 { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes slide-in { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
+.il-btn { height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; font: inherit; font-size: 15px; font-weight: 600; color: #eef1f6; background: rgb(22 25 33 / 0.72); border: 1px solid rgb(255 255 255 / 0.18); transition: transform 120ms var(--out), background-color 150ms var(--out); }
+.il-btn.light { background: #fff; color: #000; border-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .il-btn:hover { background: rgb(34 38 48 / 0.82); }
+  .il-btn.light:hover { background: #f1f2f4; }
+}
+.il-btn:active { transform: scale(0.97); }
+.il-input { height: 46px; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 15px; color: #eef1f6; background: rgb(22 25 33 / 0.72); border: 1px solid rgb(255 255 255 / 0.18); }
+.il-text { min-height: 40px; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 600; color: #eef1f6; }
+.il-note { margin-top: 10px; font-size: 13px; line-height: 1.45; color: #f2b544; }
+.il-skip { display: flex; flex-direction: column; align-items: center; margin-top: 6px; font-size: 12px; color: rgb(238 241 246 / 0.44); opacity: 0; animation: fade-in 480ms var(--out) 360ms forwards; }
+
+/* 나가기: 글자가 먼저 빠지고, 빛이 가운데로 모였다가 오버레이가 걷힌다. */
+.intro[data-phase='leaving'] { opacity: 0; pointer-events: none; }
+.intro[data-phase='leaving'] .intro-login,
+.intro[data-phase='leaving'] .intro-block { opacity: 0; transition: opacity 180ms var(--out); }
+.intro[data-phase='leaving'] .glow:not(.lamp) { left: 50%; top: 45%; scale: 1.5; animation: none; opacity: 1; }
+.intro[data-phase='leaving'] .glow.lamp { opacity: 0; }
+.main-enter { animation: main-enter 520ms var(--out) 240ms both; }
+@keyframes main-enter { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro *, .intro { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .intro[data-phase='login'] .glow { animation: glow-on 1ms forwards !important; }
+  .main-enter { animation: none; }
+}

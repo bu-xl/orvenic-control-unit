@@ -379,7 +379,7 @@ function Account() {
       {account ? (
         <>
           <Text style={s.body}>{tr('account.signedIn')}</Text>
-          <Text style={s.meta}>{account.provider === 'apple' ? 'Apple' : 'Google'}</Text>
+          <Text style={s.meta}>{account.provider === 'apple' ? 'Apple' : account.provider === 'google' ? 'Google' : tr('login.emailLabel')}</Text>
           {!cloud && <Text style={s.hint}>{tr('account.syncOff')}</Text>}
           <Btn
             onPress={() => {

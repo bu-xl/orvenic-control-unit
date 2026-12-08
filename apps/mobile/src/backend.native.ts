@@ -426,6 +426,13 @@ export async function createBackend(locale: Locale): Promise<MobileBackend> {
         return userId && (provider === 'apple' || provider === 'google') ? { provider, userId } : null;
       },
       signIn,
+      // TODO(확인필요): 릴레이에 이메일 로그인(코드 발송·검증)이 아직 없다. 스키마(users.provider)와 메일 발송 업체를 정한 뒤 연결한다.
+      emailStart: async () => {
+        throw new Error('email_unavailable');
+      },
+      emailVerify: async () => {
+        throw new Error('email_unavailable');
+      },
       signOut: async () => {
         await Promise.all(['session.token', 'session.user', 'session.provider'].map((k) => SecureStore.deleteItemAsync(k)));
         if (RC_KEY) await Purchases.logOut().catch(() => undefined);

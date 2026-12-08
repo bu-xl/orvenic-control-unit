@@ -12,7 +12,7 @@ export interface Billing {
 }
 
 export interface Account {
-  provider: 'apple' | 'google';
+  provider: 'apple' | 'google' | 'email';
   userId: string;
 }
 
@@ -37,6 +37,10 @@ export interface MobileBackend {
   account: {
     current(): Promise<Account | null>;
     signIn(provider: 'apple' | 'google'): Promise<Account>;
+    /** 이메일로 6자리 코드를 보낸다. 서버가 아직 지원하지 않으면 Error('email_unavailable'). */
+    emailStart(email: string): Promise<void>;
+    /** 코드가 틀리면 Error('bad_code'). */
+    emailVerify(email: string, code: string): Promise<Account>;
     signOut(): Promise<void>;
   };
 }

@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { Easing, Keyframe, ReduceMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { getLocales } from 'expo-localization';
 import { House, Lightbulb, Monitor, Settings as Gear, type LucideIcon } from 'lucide-react-native';
@@ -10,6 +12,7 @@ import type { Locale } from '@orvenic/protocol';
 import { brand, layoutFor } from '@orvenic/ui-tokens';
 import { createBackend, type MobileBackend } from './backend';
 import { demoBackend } from './demo';
+import { Intro } from './intro';
 import { Computers, Editor, Home, Lights, Settings } from './screens';
 import { Sheets } from './sheets';
 import { Ambient, Btn, c, Icon, styles as s, UiContext, useReduceTransparency, type Ui } from './ui';
@@ -24,6 +27,15 @@ const TABS: readonly { id: Tab; label: MessageKey; icon: LucideIcon }[] = [
 const MAX_CONTENT = 640;
 
 const systemLocale = (): Locale => (getLocales()[0]?.languageCode === 'ko' ? 'ko' : 'en');
+
+/** 인트로의 빛이 걷히는 동안 메인 화면이 살짝 떠오르며 나타난다(빛이 모인 가운데에서 펼쳐지는 느낌). */
+const MAIN_ENTER = new Keyframe({
+  0: { opacity: 0, transform: [{ translateY: 14 }, { scale: 0.985 }] },
+  100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: Easing.bezier(0.23, 1, 0.32, 1) },
+})
+  .duration(520)
+  .delay(240)
+  .reduceMotion(ReduceMotion.System);
 
 function Shell({ store, backend, setDemoMode }: { store: Store; backend: MobileBackend; setDemoMode: (on: boolean) => void }) {
   const state = useSyncExternalStore(store.subscribe, store.getState);
@@ -102,6 +114,8 @@ export function App() {
   const [failed, setFailed] = useState<string | null>(null);
   // 데모 모드: 가상의 PC·조명으로 바꾼다(스토어 심사용). 데모 데이터는 메모리에만 있고 실제 데이터와 섞이지 않는다.
   const [demoMode, setDemoMode] = useState(false);
+  // 인트로: playing(덮고 있음) → leaving(걷히는 중, 메인을 그리기 시작) → done(오버레이 제거). 데모 전환 때는 다시 재생하지 않는다.
+  const [intro, setIntro] = useState<'playing' | 'leaving' | 'done'>('playing');
   useEffect(() => {
     let detach: (() => void) | undefined;
     setReady(null);
@@ -126,15 +140,23 @@ export function App() {
     return () => detach?.();
   }, [demoMode]);
   return (
-    <SafeAreaProvider>
-      {ready ? (
-        <Shell store={ready.store} backend={ready.backend} setDemoMode={setDemoMode} />
-      ) : (
-        <View style={[st.root, { alignItems: 'center', justifyContent: 'center' }]}>
-          {failed ? <Text style={s.error}>{failed}</Text> : <ActivityIndicator color={brand.accent} />}
-        </View>
-      )}
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        {intro !== 'playing' &&
+          (ready ? (
+            <Animated.View style={{ flex: 1 }} entering={intro === 'leaving' ? MAIN_ENTER : undefined}>
+              <Shell store={ready.store} backend={ready.backend} setDemoMode={setDemoMode} />
+            </Animated.View>
+          ) : (
+            <View style={[st.root, { alignItems: 'center', justifyContent: 'center' }]}>
+              {failed ? <Text style={s.error}>{failed}</Text> : <ActivityIndicator color={brand.accent} />}
+            </View>
+          ))}
+        {intro !== 'done' && (
+          <Intro locale={systemLocale()} backend={ready?.backend ?? null} failed={failed !== null} onLeave={() => setIntro('leaving')} onDone={() => setIntro('done')} />
+        )}
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

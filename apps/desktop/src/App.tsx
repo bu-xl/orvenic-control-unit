@@ -5,6 +5,7 @@ import { reasonLabel, t, type App, type MessageKey } from '@orvenic/core';
 import type { Backend, PhoneInfo } from './backend';
 import { Ambient, Btn, formatValue, Icon, UiContext, useUi, type Ui } from './ui';
 import { Connect, Dashboard, Flyout, Lights, SettingsView, ThisPc } from './views';
+import { Intro } from './intro';
 
 const TABS: readonly { id: string; label: MessageKey; icon: LucideIcon; view: ComponentType }[] = [
   { id: 'home', label: 'tab.home', icon: House, view: Dashboard },
@@ -249,6 +250,8 @@ export function Root({ store, backend }: { store: App; backend: Backend }) {
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const [phones, setPhones] = useState<PhoneInfo[]>([]);
   const [relayConnected, setRelayConnected] = useState(backend.device.relay);
+  // 인트로: 앱을 열 때 한 번. 트레이 플라이아웃에는 없다.
+  const [intro, setIntro] = useState<'playing' | 'leaving' | 'done'>('playing');
   const reloadPhones = useCallback(() => void backend.phones().then(setPhones, (err: unknown) => console.error('phones', err)), [backend]);
 
   useEffect(() => {
@@ -282,15 +285,18 @@ export function Root({ store, backend }: { store: App; backend: Backend }) {
   if (!state.ready) return null;
   return (
     <UiContext.Provider value={ui}>
-      {backend.view === 'flyout' ? (
+      {backend.view !== 'flyout' && intro !== 'done' && (
+        <Intro locale={locale} demo={backend.view === 'preview'} onLeave={() => setIntro('leaving')} onDone={() => setIntro('done')} />
+      )}
+      {backend.view !== 'flyout' && intro === 'playing' ? null : backend.view === 'flyout' ? (
         <div className={ui.os === 'windows' ? 'win-tray-flyout' : 'mac-popover'}>
           <Ambient />
           <Flyout />
         </div>
-      ) : backend.view === 'main' ? (
-        <MainWindow chrome={false} />
       ) : (
-        <Preview />
+        <div className={intro === 'leaving' ? 'main-enter' : undefined} style={{ display: 'contents' }}>
+          {backend.view === 'main' ? <MainWindow chrome={false} /> : <Preview />}
+        </div>
       )}
       <UndoSheet />
       <Toast />
