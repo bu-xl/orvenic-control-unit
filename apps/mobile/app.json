@@ -10,7 +10,8 @@
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "ios": {
-      "bundleIdentifier": "com.orvenic.controlunit",
+      "bundleIdentifier": "com.orvenic.deskshift",
+      "appleTeamId": "8FSHG83Y44",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "infoPlist": {

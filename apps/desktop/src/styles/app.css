@@ -242,8 +242,6 @@ html[data-view='flyout'] .mac-popover > :not(.ambient) { position: relative; z-i
 .intro {
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --px: 0;
-  --py: 0;
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -269,7 +267,8 @@ html[data-view='flyout'] .mac-popover > :not(.ambient) { position: relative; z-i
 .glow.amber { left: calc(50% - 32px); top: calc(44% - 32px); background: radial-gradient(closest-side, rgb(255 178 62 / 0.9), rgb(255 178 62 / 0.34) 45%, transparent); animation: glow-on 900ms var(--out) 560ms forwards; }
 .glow.cool { left: 86%; top: 70%; background: radial-gradient(closest-side, rgb(128 172 255 / 0.55), rgb(128 172 255 / 0.2) 45%, transparent); animation: glow-on 900ms var(--out) 1250ms forwards; }
 .glow.warm { left: 14%; top: 86%; background: radial-gradient(closest-side, rgb(255 214 168 / 0.5), rgb(255 214 168 / 0.18) 45%, transparent); animation: glow-on 900ms var(--out) 1320ms forwards; }
-.glow.lamp { left: var(--lamp-x); top: var(--lamp-y); width: 60vmax; height: 60vmax; scale: 1; background: radial-gradient(closest-side, rgb(255 178 62 / 0.75), rgb(255 178 62 / 0.25) 45%, transparent); transition: left 400ms var(--out), top 400ms var(--out), opacity 600ms var(--out); }
+/* 포인터 빛: 위치·기울기·늘어남은 intro.tsx가 매 프레임 transform으로 준다. 왼쪽 위 기준이라 translate로 가운데를 맞춘다. */
+.glow.lamp { left: 0; top: 0; width: 60vmax; height: 60vmax; scale: 1; translate: -50% -50%; will-change: transform; pointer-events: none; background: radial-gradient(closest-side, rgb(255 178 62 / 0.75), rgb(255 178 62 / 0.25) 45%, transparent); transition: opacity 600ms var(--out); }
 @keyframes glow-on { to { opacity: 1; scale: 1; } }
 
 /* 로그인: 인트로의 빛이 그대로 떠다니고, 포인터 반대쪽으로 아주 조금 밀려 깊이감을 준다. */
@@ -277,7 +276,6 @@ html[data-view='flyout'] .mac-popover > :not(.ambient) { position: relative; z-i
 .intro[data-phase='login'] .glow.cool { animation: glow-on 900ms var(--out) 1250ms forwards, drift-b 11s ease-in-out 600ms infinite alternate; }
 .intro[data-phase='login'] .glow.warm { animation: glow-on 900ms var(--out) 1320ms forwards, drift-c 13s ease-in-out 600ms infinite alternate; }
 .intro[data-phase='login'] .glow.lamp { opacity: 0.55; }
-.intro[data-phase='login'] .intro-field { transform: translate(calc(var(--px) * -36px), calc(var(--py) * -36px)); transition: transform 600ms var(--out); }
 @keyframes drift-a { to { translate: calc(-50% + 18vw) calc(-50% + 10vh); } }
 @keyframes drift-b { to { translate: calc(-50% - 14vw) calc(-50% - 10vh); } }
 @keyframes drift-c { to { translate: calc(-50% + 16vw) calc(-50% - 7vh); } }

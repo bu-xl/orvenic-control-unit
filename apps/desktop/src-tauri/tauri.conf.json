@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "ORVENIC Control Unit",
   "version": "1.0.0",
-  "identifier": "com.orvenic.controlunit.desktop",
+  "identifier": "com.orvenic.deskshift",
   "build": {
     "beforeDevCommand": "pnpm dev:ui",
     "devUrl": "http://localhost:5183",

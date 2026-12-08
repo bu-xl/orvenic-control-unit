@@ -124,7 +124,7 @@ describe('로그인', () => {
   });
 
   it('Apple 토큰은 Apple 발급자·번들 id로만 통과하고 Google 계정과 섞이지 않는다', async () => {
-    const apple = await idToken('same-sub', { iss: 'https://appleid.apple.com', aud: 'com.orvenic.controlunit' });
+    const apple = await idToken('same-sub', { iss: 'https://appleid.apple.com', aud: 'com.orvenic.deskshift' });
     const res = await call('POST', '/v1/auth/apple', { body: { idToken: apple } });
     expect(res.status).toBe(200);
     const google = await login('same-sub');

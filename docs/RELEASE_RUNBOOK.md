@@ -81,7 +81,7 @@ CI는 빌드·테스트·서명된 산출물까지만 만들고, **배포·스�
   `orvenic_cloud_monthly`(₩2,900) · `orvenic_cloud_yearly`(₩24,900) → `cloud`.
   공개 SDK 키를 `EXPO_PUBLIC_RC_IOS_KEY` / `EXPO_PUBLIC_RC_ANDROID_KEY`에.
 - **AdMob**: 앱 2개(iOS·Android) 등록 → `app.json`의 `react-native-google-mobile-ads` 플러그인 `iosAppId`/`androidAppId`를 실제 ID로 바꾸고, 광고 단위를 `EXPO_PUBLIC_ADMOB_*`에. **지금 값은 Google 테스트 ID다.** UMP(동의) 메시지를 AdMob 콘솔에서 게시해야 유럽 사용자에게 동의 창이 뜬다.
-- **Apple 로그인**: App ID에 Sign in with Apple 켜기. Android용 Services ID(`com.orvenic.controlunit.signin`)와 키를 만들고 반환 URL을 `https://<릴레이>/v1/auth/apple/callback`으로.
+- **Apple 로그인**: App ID `com.orvenic.deskshift`(iOS·macOS 공용)에 Sign in with Apple 켜기. Android용 Services ID(`com.orvenic.deskshift.signin`)와 키를 만들고 반환 URL을 `https://<릴레이>/v1/auth/apple/callback`으로.
 - **Google 로그인**: OAuth 클라이언트(웹) 생성, 승인된 리디렉션 `https://<릴레이>/v1/auth/google/callback`.
 
 ### 4-2. 빌드

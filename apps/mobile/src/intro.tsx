@@ -367,6 +367,9 @@ export function Intro({ locale, backend, failed, onLeave, onDone }: { locale: Lo
   const lampO = useSharedValue(0);
   const lampX = useSharedValue(width / 2);
   const lampY = useSharedValue(height / 2);
+  // 손가락 속도(px/s). 움직이는 방향으로 빛이 늘어나고 기운다.
+  const lampVX = useSharedValue(0);
+  const lampVY = useSharedValue(0);
   const blockY = useSharedValue(0);
   const blockS = useSharedValue(1);
   const words = useSharedValue(reduced ? 1 : 0);
@@ -471,17 +474,22 @@ export function Intro({ locale, backend, failed, onLeave, onDone }: { locale: Lo
     minDistance: 0,
     onBegin: (e) => {
       'worklet';
-      lampX.set(withSpring(e.x, { duration: 400, dampingRatio: 0.8 }));
-      lampY.set(withSpring(e.y, { duration: 400, dampingRatio: 0.8 }));
+      lampX.set(withSpring(e.x, { duration: 180, dampingRatio: 0.85 }));
+      lampY.set(withSpring(e.y, { duration: 180, dampingRatio: 0.85 }));
       lampO.set(withTiming(0.8, { duration: 180, easing: OUT }));
     },
     onUpdate: (e) => {
       'worklet';
-      lampX.set(withSpring(e.x, { duration: 400, dampingRatio: 0.8 }));
-      lampY.set(withSpring(e.y, { duration: 400, dampingRatio: 0.8 }));
+      // 짧은 스프링(180ms)이라 손가락에 거의 붙어 오면서 무게만 살짝 남는다.
+      lampX.set(withSpring(e.x, { duration: 180, dampingRatio: 0.85 }));
+      lampY.set(withSpring(e.y, { duration: 180, dampingRatio: 0.85 }));
+      lampVX.set(withTiming(e.velocityX, { duration: 90 }));
+      lampVY.set(withTiming(e.velocityY, { duration: 90 }));
     },
     onFinalize: () => {
       'worklet';
+      lampVX.set(withSpring(0, { duration: 400, dampingRatio: 1 }));
+      lampVY.set(withSpring(0, { duration: 400, dampingRatio: 1 }));
       lampO.set(withTiming(0.32, { duration: 600, easing: OUT }));
     },
   });
@@ -492,7 +500,15 @@ export function Intro({ locale, backend, failed, onLeave, onDone }: { locale: Lo
   const taglineStyle = useAnimatedStyle(() => ({ opacity: tagline.get(), transform: [{ translateY: (1 - tagline.get()) * 6 }] }));
   const contentStyle = useAnimatedStyle(() => ({ opacity: content.get() }));
   const veilStyle = useAnimatedStyle(() => ({ opacity: veil.get() }));
-  const lampStyle = useAnimatedStyle(() => ({ opacity: lampO.get(), transform: [{ translateX: lampX.get() - lampSize / 2 }, { translateY: lampY.get() - lampSize / 2 }] }));
+  const lampStyle = useAnimatedStyle(() => {
+    const vx = lampVX.get();
+    const vy = lampVY.get();
+    const stretch = Math.min(Math.hypot(vx, vy) / 2400, 0.45);
+    return {
+      opacity: lampO.get(),
+      transform: [{ translateX: lampX.get() - lampSize / 2 }, { translateY: lampY.get() - lampSize / 2 }, { rotate: `${Math.atan2(vy, vx)}rad` }, { scaleX: 1 + stretch }, { scaleY: 1 - stretch * 0.4 }],
+    };
+  });
 
   const field = (
     <View style={StyleSheet.absoluteFill}>

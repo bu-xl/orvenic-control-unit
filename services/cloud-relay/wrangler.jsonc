@@ -23,8 +23,8 @@
     // 공개 값. 비밀 값(SESSION_SECRET, REVENUECAT_WEBHOOK_AUTH)은 `wrangler secret put` 으로 넣는다.
     "PUBLIC_URL": "https://relay.example.com",
     "APP_REDIRECT": "orvenic://auth",
-    "APPLE_BUNDLE_ID": "com.orvenic.controlunit",
-    "APPLE_SERVICES_ID": "com.orvenic.controlunit.signin",
+    "APPLE_BUNDLE_ID": "com.orvenic.deskshift",
+    "APPLE_SERVICES_ID": "com.orvenic.deskshift.signin",
     "GOOGLE_CLIENT_ID": ""
   }
 }

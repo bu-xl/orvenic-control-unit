@@ -3,7 +3,7 @@
  *   인트로 → (처음 실행이면) 로그인 → 빛이 모였다가 걷히며 메인 창이 드러난다.
  * 움직임은 CSS 애니메이션과 CSS 변수만 쓴다. 포인터를 따라오는 빛도 React를 다시 그리지 않는다.
  */
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { AppWindow, Lightbulb, Mail, Volume2 } from 'lucide-react';
 import { t, type MessageKey } from '@orvenic/core';
 import type { Locale } from '@orvenic/protocol';
@@ -73,15 +73,53 @@ export function Intro({ locale, demo, onLeave, onDone }: { locale: Locale; demo:
     else setPhase('login');
   };
 
-  // 포인터를 따라오는 빛: CSS 변수만 바꾸고, 따라오는 지연은 CSS transition이 맡는다.
+  // 포인터를 따라오는 빛. 스프링(강성 520, 감쇠비 0.82)으로 따라오고, 움직이는 방향으로 늘어나며 기운다.
+  // 매 프레임 transform만 바꾼다(React를 다시 그리지 않고, 레이아웃도 다시 계산하지 않는다). 멈추면 루프도 멈춘다.
+  const lamp = useRef<HTMLSpanElement>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const motion = useRef({ tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, raf: 0, last: 0, w: 1, h: 1 });
+  useEffect(() => {
+    if (phase !== 'login' || !root.current) return;
+    const m = motion.current;
+    const r = root.current.getBoundingClientRect();
+    Object.assign(m, { w: r.width, h: r.height, x: r.width / 2, y: r.height / 2, tx: r.width / 2, ty: r.height / 2 });
+    return () => cancelAnimationFrame(m.raf);
+  }, [phase]);
+  const tick = (now: number) => {
+    const m = motion.current;
+    const dt = Math.min(0.032, (now - m.last) / 1000 || 0.016);
+    m.last = now;
+    const k = 520;
+    const c = 2 * Math.sqrt(k) * 0.82;
+    m.vx += (k * (m.tx - m.x) - c * m.vx) * dt;
+    m.vy += (k * (m.ty - m.y) - c * m.vy) * dt;
+    m.x += m.vx * dt;
+    m.y += m.vy * dt;
+    const speed = Math.hypot(m.vx, m.vy);
+    const stretch = Math.min(speed / 2400, 0.45);
+    const angle = Math.atan2(m.vy, m.vx);
+    if (lamp.current) {
+      lamp.current.style.transform = `translate3d(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px, 0) rotate(${angle.toFixed(3)}rad) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.4).toFixed(3)})`;
+    }
+    if (field.current) {
+      const px = (m.x / m.w - 0.5) * -36;
+      const py = (m.y / m.h - 0.5) * -36;
+      field.current.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+    }
+    const settled = speed < 2 && Math.hypot(m.tx - m.x, m.ty - m.y) < 0.5;
+    m.raf = settled ? 0 : requestAnimationFrame(tick);
+  };
   const follow = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = root.current;
-    if (!el || phase !== 'login') return;
+    if (!el || phase !== 'login' || reducedMotion()) return;
     const r = el.getBoundingClientRect();
-    el.style.setProperty('--lamp-x', `${e.clientX - r.left}px`);
-    el.style.setProperty('--lamp-y', `${e.clientY - r.top}px`);
-    el.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    el.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    const m = motion.current;
+    m.tx = e.clientX - r.left;
+    m.ty = e.clientY - r.top;
+    if (!m.raf) {
+      m.last = performance.now();
+      m.raf = requestAnimationFrame(tick);
+    }
   };
 
   const signIn = () => {
@@ -104,14 +142,13 @@ export function Intro({ locale, demo, onLeave, onDone }: { locale: Locale; demo:
       data-phase={phase}
       onPointerMove={follow}
       onClick={phase === 'splash' ? skipSplash : undefined}
-      style={{ '--lamp-x': '50%', '--lamp-y': '50%' } as CSSProperties}
     >
-      <div className="intro-field" aria-hidden="true">
+      <div ref={field} className="intro-field" aria-hidden="true">
         <span className="glow warm" />
         <span className="glow cool" />
         <span className="glow amber" />
-        <span className="glow lamp" />
       </div>
+      <span ref={lamp} className="glow lamp" aria-hidden="true" />
 
       <div className="intro-block">
         <div className="intro-keys" aria-hidden="true">
