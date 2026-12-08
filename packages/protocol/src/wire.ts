@@ -52,7 +52,7 @@ export const Methods = {
     p: z.object({
       bridgeId: z.string().min(1),
       method: z.enum(['GET', 'PUT']),
-      path: z.string().regex(/^\/clip\/v2\/resource\/(light|grouped_light|scene|room|zone|device)(\/[0-9a-f-]+)?$/),
+      path: z.string().regex(/^\/clip\/v2\/resource\/(light|grouped_light|scene|room|zone|device|zigbee_connectivity)(\/[0-9a-f-]+)?$/),
       body: z.unknown().optional(),
     }),
     r: z.object({ status: z.number(), body: z.unknown() }),

@@ -73,6 +73,8 @@ export const Light = z.object({
   caps: z.object({ brightness: z.boolean(), color: z.boolean() }),
   /** BLE 조명을 맡은 폰 */
   hostPhoneId: z.string().optional(),
+  /** 같은 조명으로 확인해 합친 다른 경로의 remoteId. 다시 검색돼도 새 조명으로 추가하지 않는다. */
+  aliases: z.array(z.string()).optional(),
 });
 export type Light = z.infer<typeof Light>;
 
@@ -187,6 +189,8 @@ export const Run = z.object({
   id,
   presetId: id,
   presetName: z.string(),
+  /** 실행 시점의 동작 목록. 이후 프리셋을 고쳐도 재시도·되돌리기는 이 목록을 따른다. */
+  steps: z.array(Step),
   startedAt: z.number(),
   finishedAt: z.number().nullable(),
   status: ItemStatus,
