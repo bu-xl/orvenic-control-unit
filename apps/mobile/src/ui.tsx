@@ -246,21 +246,32 @@ export function Switch({ on, label, disabled, onToggle }: { on: boolean; label: 
 }
 
 /** 끄는 동안에는 화면 값만, 손을 떼면 한 번만 기기에 보낸다. */
+/** 끄는 동안 옆 숫자가 같이 바뀌고, 손을 떼면 한 번만 보낸다. 보낸 값이 돌아올 때까지 끌던 값을 보여 준다. */
 export function Slider({ value, label, disabled, onCommit }: { value: number; label: string; disabled?: boolean; onCommit: (v: number) => Promise<void> }) {
+  const [drag, setDrag] = useState<number | null>(null);
   return (
-    <RNSlider
-      accessibilityLabel={label}
-      style={{ flex: 1, height: 36 }}
-      value={value}
-      minimumValue={0}
-      maximumValue={100}
-      step={1}
-      disabled={disabled}
-      minimumTrackTintColor={brand.accent}
-      maximumTrackTintColor="rgba(255,255,255,0.18)"
-      thumbTintColor="#FFFFFF"
-      onSlidingComplete={(v) => void onCommit(Math.round(v))}
-    />
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {/* 네이티브 슬라이더는 끄는 중에 value를 바꾸면 떨린다 → value는 기기 값만 주고, 끄는 값은 숫자에만 쓴다. */}
+      <RNSlider
+        accessibilityLabel={label}
+        style={{ flex: 1, height: 36 }}
+        value={value}
+        minimumValue={0}
+        maximumValue={100}
+        step={1}
+        disabled={disabled}
+        minimumTrackTintColor={brand.accent}
+        maximumTrackTintColor="rgba(255,255,255,0.18)"
+        thumbTintColor="#FFFFFF"
+        onValueChange={(v) => setDrag(Math.round(v))}
+        onSlidingComplete={(v) => {
+          const next = Math.round(v);
+          setDrag(next);
+          void onCommit(next).finally(() => setDrag(null));
+        }}
+      />
+      <Text style={[styles.meta, { width: 40, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>{drag ?? value}%</Text>
+    </View>
   );
 }
 

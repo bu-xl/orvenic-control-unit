@@ -401,3 +401,26 @@ describe('조명 등록 → PC 전달', () => {
     expect(pushed.length).toBeGreaterThanOrEqual(pcs.length);
   });
 });
+
+describe('밝기 바', () => {
+  it('보낸 직후 조명이 예전 값을 돌려줘도 화면은 보낸 값(100%)을 보여 준다', async () => {
+    const world = new DemoWorld();
+    const real = world.lightPort('mobile');
+    let stale = false;
+    const app = new App({
+      surface: 'mobile',
+      computers: world.computerPort(),
+      lights: { ...real, getState: async (l) => ({ ...(await real.getState(l)), ...(stale ? { brightness: 45 } : {}) }) },
+      storage: memoryStore(),
+      defaultLocale: 'ko',
+      seed: () => world.seed(),
+    });
+    await app.init();
+    await app.refreshAll();
+    const light = app.getState().data.lights.find((l) => l.caps.brightness && app.getState().lightStates[l.id]?.reachable);
+    expect(light).toBeDefined();
+    stale = true;
+    await app.setLight({ kind: 'light', id: light!.id }, { on: true, brightness: 100 });
+    expect(app.getState().lightStates[light!.id]?.brightness).toBe(100);
+  });
+});

@@ -372,8 +372,14 @@ export class App {
         } catch (err) {
           failed = true;
           failure = err instanceof PortError ? (err.reason ?? 'light_unreachable') : 'light_unreachable';
+          await this.refreshLight(light.id);
+          return;
         }
-        await this.refreshLight(light.id);
+        // 보낸 직후에 다시 읽으면 조명이 아직 예전 값을 돌려줄 때가 있다(바는 100%인데 45%로 보이던 원인).
+        // 기기가 받아들인 값을 그대로 반영하고, 실제 값은 다음 주기 새로고침이 맞춘다.
+        const prev = this.state.lightStates[light.id];
+        if (!prev) return void (await this.refreshLight(light.id));
+        this.set({ lightStates: { ...this.state.lightStates, [light.id]: { ...prev, ...p, reachable: true, checkedAt: this.now() } } });
       }),
     );
     if (failed) this.notify('control_failed', failure);

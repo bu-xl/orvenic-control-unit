@@ -270,7 +270,6 @@ export function ThisPc() {
         <div className="control-row">
           <span>{tr('computers.volume')}</span>
           <Slider value={pc.volume} label={tr('computers.volume')} disabled={offline} onCommit={(v) => app.setVolume(localId, v)} />
-          <span className="mono">{pc.volume}%</span>
         </div>
         <div className="control-row">
           <span>{tr('computers.mute')}</span>

@@ -195,7 +195,10 @@ html[data-view='flyout'] .mac-popover > :not(.ambient) { position: relative; z-i
 .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); flex-shrink: 0; }
 .control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 12.5px; min-height: 40px; }
 .control-row > span:first-child:not(:only-child) { flex: 0 0 auto; min-width: 84px; }
-.control-row .tactile-slider { flex: 1; max-width: 440px; }
+.slider-field { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.slider-field .tactile-slider { flex: 1; }
+.slider-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.control-row .slider-field { max-width: 480px; }
 
 .output-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .output-row {

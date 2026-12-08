@@ -241,7 +241,6 @@ export function Computers() {
             <Row>
               <Text style={[s.body, { width: 56 }]}>{tr('computers.volume')}</Text>
               <Slider value={st8.volume} label={tr('computers.volume')} disabled={offline} onCommit={(v) => app.setVolume(pc.id, v)} />
-              <Text style={[s.meta, { width: 40, textAlign: 'right' }]}>{st8.volume}%</Text>
             </Row>
             <Row>
               <Text style={s.body}>{tr('computers.mute')}</Text>
@@ -306,7 +305,6 @@ function LightCard({ light }: { light: Light }) {
             <Row>
               <Text style={[s.body, { width: 40 }]}>{tr('lights.brightness')}</Text>
               <Slider value={st8.brightness} label={`${light.name} ${tr('lights.brightness')}`} disabled={!lit} onCommit={(v) => app.setLight(target, { brightness: v })} />
-              <Text style={[s.meta, { width: 40, textAlign: 'right' }]}>{st8.brightness}%</Text>
             </Row>
           )}
           {light.caps.color ? (
@@ -430,7 +428,6 @@ function StepEditor({ action, onChange }: { action: Action; onChange: (a: Action
       return (
         <Row>
           <Slider value={action.volume} label={tr('computers.volume')} onCommit={async (v) => onChange({ ...action, volume: v })} />
-          <Text style={[s.meta, { width: 40, textAlign: 'right' }]}>{action.volume}%</Text>
         </Row>
       );
     case 'audio.setMute':
@@ -466,7 +463,6 @@ function StepEditor({ action, onChange }: { action: Action; onChange: (a: Action
             <>
               <Row>
                 <Slider value={action.patch.brightness ?? 100} label={tr('lights.brightness')} onCommit={async (v) => onChange({ ...action, patch: { ...action.patch, brightness: v } })} />
-                <Text style={[s.meta, { width: 40, textAlign: 'right' }]}>{action.patch.brightness ?? 100}%</Text>
               </Row>
               <View style={st.colors}>
                 {LIGHT_COLORS.map((color) => (

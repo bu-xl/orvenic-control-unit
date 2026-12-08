@@ -127,20 +127,24 @@ export function Slider({ value, label, disabled, onCommit }: { value: number; la
     // 기기가 실제로 받아들인 값이 돌아온 뒤에 끌던 값을 놓는다(실패하면 원래 값으로 돌아간다).
     else void onCommit(drag).finally(() => setDrag(null));
   };
+  // 끄는 동안 바 옆 숫자도 같이 바뀐다.
   return (
-    <input
-      type="range"
-      min={0}
-      max={100}
-      className="tactile-slider"
-      aria-label={label}
-      disabled={disabled}
-      value={drag ?? value}
-      onChange={(e) => setDrag(Number(e.target.value))}
-      onPointerUp={commit}
-      onKeyUp={commit}
-      onBlur={commit}
-    />
+    <span className="slider-field">
+      <input
+        type="range"
+        min={0}
+        max={100}
+        className="tactile-slider"
+        aria-label={label}
+        disabled={disabled}
+        value={drag ?? value}
+        onChange={(e) => setDrag(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+      />
+      <span className="mono slider-value" aria-hidden="true">{drag ?? value}%</span>
+    </span>
   );
 }
 
