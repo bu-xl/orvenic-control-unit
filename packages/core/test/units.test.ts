@@ -56,11 +56,13 @@ function demoApp(opts: { now?: () => number; push?: (id: string) => Promise<void
 describe('요금제 한도', () => {
   it('무료는 프리셋 2개, 보상 슬롯이 켜진 24시간 동안만 3개', () => {
     expect(presetLimit(NO_ENTITLEMENT, 0)).toBe(2);
-    expect(canCreatePreset(NO_ENTITLEMENT, 0, 1)).toEqual({ ok: true });
-    expect(canCreatePreset(NO_ENTITLEMENT, 0, 2)).toEqual({ ok: false, reason: 'preset_limit', limit: 2 });
+    // 제한을 다시 켰을 때의 규칙(enforce=true). 지금은 PRESET_LIMIT_ENABLED=false라 앱에서는 무제한.
+    expect(canCreatePreset(NO_ENTITLEMENT, 0, 1, true)).toEqual({ ok: true });
+    expect(canCreatePreset(NO_ENTITLEMENT, 0, 2, true)).toEqual({ ok: false, reason: 'preset_limit', limit: 2 });
+    expect(canCreatePreset(NO_ENTITLEMENT, 0, 500)).toEqual({ ok: true });
     const rewarded = { ...NO_ENTITLEMENT, rewardedSlotUntil: REWARDED_SLOT_MS };
-    expect(canCreatePreset(rewarded, REWARDED_SLOT_MS - 1, 2)).toEqual({ ok: true });
-    expect(canCreatePreset(rewarded, REWARDED_SLOT_MS, 2)).toMatchObject({ ok: false, limit: 2 });
+    expect(canCreatePreset(rewarded, REWARDED_SLOT_MS - 1, 2, true)).toEqual({ ok: true });
+    expect(canCreatePreset(rewarded, REWARDED_SLOT_MS, 2, true)).toMatchObject({ ok: false, limit: 2 });
   });
 
   it('무료는 Windows 1대 + Mac 1대, 페이지 1개. Pro는 제한이 없다', () => {
@@ -82,31 +84,18 @@ describe('요금제 한도', () => {
     expect(effectiveTier({ ...sub, lifetime: true }, 99 * DAY)).toBe('pro');
   });
 
-  it('한도에 걸리면 요금제 시트가 열리고, 한도를 넘은 뒤에도 이미 만든 프리셋은 실행된다', async () => {
-    let now = 1000;
-    const { app } = demoApp({ now: () => now });
+  it('지금은 무료도 프리셋을 제한 없이 만들고 복제한다(요금제 시트가 열리지 않는다)', async () => {
+    const { app } = demoApp();
     await app.init(); // 데모 시드: 프리셋 2개
-    expect(app.startDraft()).toEqual({ ok: false, reason: 'preset_limit', limit: 2 });
-    expect(app.getState().sheet).toEqual({ kind: 'paywall', reason: 'preset_limit' });
-    expect(app.getState().draft).toBeNull();
-    expect(app.duplicatePreset('p-game')).toMatchObject({ ok: false });
-    app.closeSheet();
-
-    app.grantRewardedSlot(); // 보상형 광고 시청 완료
-    expect(app.startDraft()).toEqual({ ok: true });
-    app.updateDraft({ name: '야간' });
-    app.addStep({ type: 'audio.setVolume', computerId: DEMO.win, volume: 10 });
-    expect(app.saveDraft()).toEqual({ ok: true });
-    expect(app.getState().data.presets).toHaveLength(3);
-
-    now += REWARDED_SLOT_MS + 1; // 24시간 뒤
-    expect(app.startDraft()).toMatchObject({ ok: false, reason: 'preset_limit' });
-    app.closeSheet();
-    const third = app.getState().data.presets[2]!;
-    expect((await app.runPreset(third.id))!.status).toBe('done'); // 실행은 막지 않는다
-    expect(app.startDraft(third.id)).toEqual({ ok: true }); // 편집·삭제도 가능
-    app.deletePreset(third.id);
-    expect(app.getState().data.presets).toHaveLength(2);
+    for (let i = 0; i < 3; i++) {
+      expect(app.startDraft()).toEqual({ ok: true });
+      app.updateDraft({ name: `추가 ${i}` });
+      app.addStep({ type: 'audio.setVolume', computerId: DEMO.win, volume: 10 });
+      expect(app.saveDraft()).toEqual({ ok: true });
+    }
+    expect(app.duplicatePreset('p-game')).toEqual({ ok: true });
+    expect(app.getState().data.presets).toHaveLength(6);
+    expect(app.getState().sheet).toBeNull();
   });
 
   it('무료 사용자의 두 번째 Windows PC 추가는 막히고 Mac은 추가된다', async () => {

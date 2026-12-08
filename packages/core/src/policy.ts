@@ -41,8 +41,12 @@ export function presetLimit(e: EntitlementState, now: number): number {
 
 export type LimitResult = { ok: true } | { ok: false; reason: 'preset_limit' | 'page_limit' | 'computer_limit'; limit: number };
 
+/** 프리셋 개수 제한. 지금은 꺼 둔다(구독 없이 무제한, 사용자 결정 2026-12-08). 다시 켜려면 true. */
+export const PRESET_LIMIT_ENABLED = false;
+
 /** 만들기만 막는다. 이미 있는 프리셋은 한도를 넘어도 계속 실행·삭제할 수 있다. */
-export function canCreatePreset(e: EntitlementState, now: number, existing: number): LimitResult {
+export function canCreatePreset(e: EntitlementState, now: number, existing: number, enforce = PRESET_LIMIT_ENABLED): LimitResult {
+  if (!enforce) return { ok: true };
   const limit = presetLimit(e, now);
   return existing < limit ? { ok: true } : { ok: false, reason: 'preset_limit', limit };
 }
