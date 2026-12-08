@@ -1,7 +1,7 @@
 /** 모바일 다섯 화면: 홈, 컴퓨터, 조명, 프리셋 편집, 설정 */
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { AppWindow, ArrowDown, ArrowUp, ChevronRight, Globe, Headphones, Mic, MicOff, Play, Plus, RefreshCw, Speaker, Trash2, Tv, Undo2, Volume2, VolumeX, type LucideIcon } from 'lucide-react-native';
+import { AppWindow, ArrowDown, LayoutGrid, ArrowUp, ChevronRight, Globe, Headphones, Mic, MicOff, Play, Plus, RefreshCw, Speaker, Trash2, Tv, Undo2, Volume2, VolumeX, type LucideIcon } from 'lucide-react-native';
 import { actionLabel, canShowAd, effectiveTier, groupSummary, isRetryable, PRESET_ICONS, timeLabel, type MessageKey } from '@orvenic/core';
 import type { Action, AudioOutput, Computer, Light, Preset, Run } from '@orvenic/protocol';
 import { brand, tone } from '@orvenic/ui-tokens';
@@ -128,7 +128,7 @@ export function RunCard({ run }: { run: Run }) {
   );
 }
 
-export function Home({ width }: { width: number }) {
+export function Home({ width, onDeck }: { width: number; onDeck: () => void }) {
   const { app, state, tr, layout } = useUi();
   const { presets, computers, settings } = state.data;
   const pc = selectedComputer(computers, settings.selectedComputerId);
@@ -147,9 +147,14 @@ export function Home({ width }: { width: number }) {
       <Head
         title={tr('tab.home')}
         aside={
-          <Btn label={tr('home.addPreset')} onPress={add}>
-            <Icon of={Plus} size={18} />
-          </Btn>
+          <Row>
+            <Btn label={tr('deck.open')} onPress={onDeck}>
+              <Icon of={LayoutGrid} size={18} />
+            </Btn>
+            <Btn label={tr('home.addPreset')} onPress={add}>
+              <Icon of={Plus} size={18} />
+            </Btn>
+          </Row>
         }
       />
       <ComputerPicker />
