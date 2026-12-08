@@ -28,8 +28,8 @@ html[data-view='flyout'],
 html[data-view='main'] body,
 html[data-view='flyout'] body {
   height: 100%;
-  /* Mica·Vibrancy가 비치도록 살짝 투명하게. 효과가 없는 OS에서도 읽히는 어두운 바탕. */
-  background: rgba(20, 22, 29, 0.82);
+  /* 반투명 창(기본): OS 흐림(macOS Vibrancy·Windows Mica) 위에 40% 어두운 막만 얹어 뒤가 비치게 한다. */
+  background: rgba(20, 22, 29, 0.4);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -43,10 +43,16 @@ html[data-view='main'] .mac-window {
   border: 0;
   border-radius: 0;
   box-shadow: none;
+  /* 디자인 시안의 창 위 여백(margin-top)을 없애 사이드바가 창 맨 위까지 채운다. */
+  margin: 0;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* 반투명 창 끄기(설정) 또는 OS의 투명도 줄이기: 불투명한 바탕 */
+html[data-glass='off'][data-view],
+html[data-glass='off'][data-view] body { background: #1c1f28; }
+html[data-glass='off'] .mac-sidebar { background: #232733; }
 html[data-view='flyout'] .win-tray-flyout,
 html[data-view='flyout'] .mac-popover {
   width: 100%;
@@ -64,6 +70,7 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   html[data-view='flyout'],
   html[data-view='main'] body,
   html[data-view='flyout'] body { background: #1c1f28; }
+  .mac-sidebar { background: #232733; }
   .win-tray-flyout, .mac-popover, .sheet, .toast { background: #222633; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {

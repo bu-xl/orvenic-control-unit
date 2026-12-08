@@ -199,3 +199,11 @@ export function formatValue(value: unknown, tr: Ui['tr']): string {
   }
   return '–';
 }
+
+/** 반투명(유리) 창 켜기/끄기. 이 PC에만 해당하는 화면 취향이라 동기화하지 않고 localStorage에 둔다. */
+export const GLASS_KEY = 'orvenic.glass';
+export function applyGlass(on: boolean): boolean {
+  document.documentElement.dataset.glass = on ? 'on' : 'off';
+  localStorage.setItem(GLASS_KEY, on ? 'on' : 'off');
+  return on;
+}

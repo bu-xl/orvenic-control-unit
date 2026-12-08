@@ -5,7 +5,7 @@ import { encode } from 'uqr';
 import { actionLabel, DEMO, effectiveTier, groupSummary, HueError, isRetryable, NO_ENTITLEMENT, timeLabel, type AppState, type DemoWorld, type MessageKey } from '@orvenic/core';
 import type { AllowedApp, AudioOutput, Bridge, Light, Locale, Preset, Run, Tier } from '@orvenic/protocol';
 import pkg from '../package.json';
-import { Btn, Card, Icon, ItemStatusLabel, PresetIcon, ReasonLine, Slider, Status, Switch, useUi } from './ui';
+import { applyGlass, Btn, Card, Icon, ItemStatusLabel, PresetIcon, ReasonLine, Slider, Status, Switch, useUi } from './ui';
 
 export const favoritesOf = (state: AppState, computerId: string): Preset[] =>
   state.data.presets.filter((p) => p.favoriteOn.includes(computerId)).sort((a, b) => a.page - b.page || a.order - b.order);
@@ -550,6 +550,7 @@ function NativeSettings() {
   const native = backend.native;
   const [autostart, setAutostart] = useState<boolean | null>(null);
   const [update, setUpdate] = useState<UpdateState>({ step: 'idle' });
+  const [glass, setGlass] = useState(() => document.documentElement.dataset.glass !== 'off');
   useEffect(() => {
     void native?.autostart.get().then(setAutostart);
   }, [native]);
@@ -582,6 +583,10 @@ function NativeSettings() {
       <div className="control-row">
         <span>{tr('desktop.autostart')}</span>
         <Switch on={autostart === true} label={tr('desktop.autostart')} disabled={autostart === null} onToggle={() => void toggleAutostart()} />
+      </div>
+      <div className="control-row">
+        <span>{tr('desktop.glass')}</span>
+        <Switch on={glass} label={tr('desktop.glass')} onToggle={() => setGlass(applyGlass(!glass))} />
       </div>
       <div className="control-row">
         <span>

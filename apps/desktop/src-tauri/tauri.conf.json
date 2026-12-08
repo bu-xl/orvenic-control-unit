@@ -23,7 +23,7 @@
         "transparent": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "windowEffects": { "effects": ["mica", "sidebar"] }
+        "windowEffects": { "effects": ["mica", "sidebar"], "state": "active" }
       }
     ],
     "security": {

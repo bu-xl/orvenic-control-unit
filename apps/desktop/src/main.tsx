@@ -4,6 +4,7 @@ import { App as Store, NO_ENTITLEMENT, type EntitlementState } from '@orvenic/co
 import { ComputerState, FavoritesBundle, type Locale } from '@orvenic/protocol';
 import { Root } from './App';
 import { demoBackend, tauriBackend, type Backend } from './backend';
+import { applyGlass, GLASS_KEY } from './ui';
 import './styles/design.css';
 import './styles/app.css';
 
@@ -62,6 +63,7 @@ async function start(): Promise<void> {
   const backend = native ? await tauriBackend() : demoBackend(params.get('platform') === 'macos' ? 'macos' : 'windows', locale);
   document.documentElement.dataset.view = backend.view;
   document.documentElement.dataset.os = backend.device.platform;
+  applyGlass(localStorage.getItem(GLASS_KEY) !== 'off');
 
   const store = new Store({
     surface: 'desktop',
