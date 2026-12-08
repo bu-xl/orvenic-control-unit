@@ -1,6 +1,6 @@
 /** 모바일 다섯 화면: 홈, 컴퓨터, 조명, 프리셋 편집, 설정 */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AppWindow, ArrowDown, ArrowUp, ChevronRight, Globe, Headphones, Mic, MicOff, Play, Plus, RefreshCw, Speaker, Trash2, Tv, Undo2, Volume2, VolumeX, type LucideIcon } from 'lucide-react-native';
 import { actionLabel, canShowAd, effectiveTier, groupSummary, isRetryable, PRESET_ICONS, timeLabel, type MessageKey } from '@orvenic/core';
 import type { Action, AudioOutput, Computer, Light, Preset, Run } from '@orvenic/protocol';
@@ -666,7 +666,7 @@ function summary(action: Action): string {
 // ── 설정 ────────────────────────────────────────────────────────────────
 
 export function Settings() {
-  const { app, state, backend, tr } = useUi();
+  const { app, state, backend, tr, setDemoMode } = useUi();
   const { computers, lights, settings } = state.data;
   const tier = effectiveTier(state.entitlement, Date.now());
   const link = (label: MessageKey, onPress: () => void, value?: string) => (
@@ -744,6 +744,17 @@ export function Settings() {
           </>
         )}
       </Card>
+      {Platform.OS !== 'web' && (
+        <Card>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <Text style={s.body}>{tr('settings.demo')}</Text>
+              <Text style={s.meta}>{tr('settings.demoHint')}</Text>
+            </View>
+            <Switch on={backend.kind === 'demo'} label={tr('settings.demo')} onToggle={() => setDemoMode(backend.kind !== 'demo')} />
+          </Row>
+        </Card>
+      )}
       <Card>
         <Row>
           <Text style={s.body}>{tr('settings.language')}</Text>

@@ -50,6 +50,8 @@ export interface Ui {
   layout: Layout;
   /** OS의 '투명도 줄이기'가 켜져 있으면 유리 대신 불투명 면을 쓴다. */
   solid: boolean;
+  /** 실제 기기와 데모 사이를 바꾼다. 웹 미리보기는 항상 데모다. */
+  setDemoMode: (on: boolean) => void;
 }
 
 export const UiContext = createContext<Ui | null>(null);

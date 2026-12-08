@@ -266,7 +266,7 @@ async function signIn(provider: 'apple' | 'google'): Promise<Account> {
     return { provider, userId };
   }
   // Galaxy의 Apple, 양쪽의 Google: 인앱 브라우저로 로그인하고 앱 스킴으로 1회용 코드를 받는다.
-  const result = await WebBrowser.openAuthSessionAsync(`${RELAY_URL}/v1/auth/${provider}/start`, 'orvenic://login');
+  const result = await WebBrowser.openAuthSessionAsync(`${RELAY_URL}/v1/auth/${provider}/start`, 'orvenic://auth');
   if (result.type !== 'success') throw new Error('login_cancelled');
   const code = new URL(result.url).searchParams.get('code');
   if (!code) throw new Error('login_failed');

@@ -8,7 +8,7 @@ import { House, Lightbulb, Monitor, Settings as Gear, type LucideIcon } from 'lu
 import { App as Store, t, type MessageKey } from '@orvenic/core';
 import type { Locale } from '@orvenic/protocol';
 import { brand, layoutFor } from '@orvenic/ui-tokens';
-import { createBackend, type MobileBackend } from './backend';
+import { createBackend, demoBackend, type MobileBackend } from './backend';
 import { Computers, Editor, Home, Lights, Settings } from './screens';
 import { Sheets } from './sheets';
 import { Ambient, Btn, c, Icon, styles as s, UiContext, useReduceTransparency, type Ui } from './ui';
@@ -24,7 +24,7 @@ const MAX_CONTENT = 640;
 
 const systemLocale = (): Locale => (getLocales()[0]?.languageCode === 'ko' ? 'ko' : 'en');
 
-function Shell({ store, backend }: { store: Store; backend: MobileBackend }) {
+function Shell({ store, backend, setDemoMode }: { store: Store; backend: MobileBackend; setDemoMode: (on: boolean) => void }) {
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -33,8 +33,8 @@ function Shell({ store, backend }: { store: Store; backend: MobileBackend }) {
   const locale = state.data.settings.locale;
   const layout = layoutFor(width, height, PixelRatio.getFontScale());
   const ui = useMemo<Ui>(
-    () => ({ app: store, state, backend, locale, tr: (key, params) => t(locale, key, params), layout, solid }),
-    [store, state, backend, locale, layout, solid],
+    () => ({ app: store, state, backend, locale, tr: (key, params) => t(locale, key, params), layout, solid, setDemoMode }),
+    [store, state, backend, locale, layout, solid, setDemoMode],
   );
 
   useEffect(() => {
@@ -99,11 +99,14 @@ function Shell({ store, backend }: { store: Store; backend: MobileBackend }) {
 export function App() {
   const [ready, setReady] = useState<{ store: Store; backend: MobileBackend } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  // 데모 모드: 가상의 PC·조명으로 바꾼다(스토어 심사용). 데모 데이터는 메모리에만 있고 실제 데이터와 섞이지 않는다.
+  const [demoMode, setDemoMode] = useState(false);
   useEffect(() => {
     let detach: (() => void) | undefined;
+    setReady(null);
     void (async () => {
       const locale = systemLocale();
-      const backend = await createBackend(locale);
+      const backend = demoMode ? demoBackend(locale) : await createBackend(locale);
       const store = new Store({
         surface: 'mobile',
         computers: backend.computers,
@@ -120,11 +123,11 @@ export function App() {
       await store.refreshAll();
     })().catch((err: unknown) => setFailed(err instanceof Error ? err.message : String(err)));
     return () => detach?.();
-  }, []);
+  }, [demoMode]);
   return (
     <SafeAreaProvider>
       {ready ? (
-        <Shell store={ready.store} backend={ready.backend} />
+        <Shell store={ready.store} backend={ready.backend} setDemoMode={setDemoMode} />
       ) : (
         <View style={[st.root, { alignItems: 'center', justifyContent: 'center' }]}>
           {failed ? <Text style={s.error}>{failed}</Text> : <ActivityIndicator color={brand.accent} />}
