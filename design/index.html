@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORVENIC Control Unit — 멀티 플랫폼 UI/UX 디자인 시스템 (iOS · Android · Windows · macOS)</title>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/platforms.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="brand-lockup" href="./index.html">
+          <div class="brand-mark">
+            <div class="brand-mark-grid">
+              <span class="brand-mark-cell lit"></span>
+              <span class="brand-mark-cell"></span>
+              <span class="brand-mark-cell"></span>
+              <span class="brand-mark-cell"></span>
+            </div>
+          </div>
+          <div>
+            <div class="brand-name">ORVENIC Control Unit <span class="brand-ver">v0.2 Liquid Glass</span></div>
+            <div class="brand-sub">iPhone · Galaxy · Windows 11 · MacBook 네이티브 리퀴드 글래스 &amp; 반투명 블러 UI</div>
+          </div>
+        </a>
+
+        <nav class="studio-nav" aria-label="플랫폼 전환">
+          <a class="studio-nav-btn active" href="./index.html"><span class="nav-dot"></span>전체 보기</a>
+          <a class="studio-nav-btn" href="./ios.html"><span class="nav-dot"></span>iOS</a>
+          <a class="studio-nav-btn" href="./android.html"><span class="nav-dot"></span>Android</a>
+          <a class="studio-nav-btn" href="./windows.html"><span class="nav-dot"></span>Windows 11</a>
+          <a class="studio-nav-btn" href="./macos.html"><span class="nav-dot"></span>macOS</a>
+        </nav>
+
+        <div class="studio-controls">
+          <button class="ctrl-chip" data-ctrl="plan"></button>
+          <button class="ctrl-chip" data-ctrl="relay"></button>
+          <button class="ctrl-chip" data-ctrl="partial"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <h1>4개 플랫폼 맞춤 Liquid Glass &amp; 반투명 블러 디자인</h1>
+          <p>각 OS 고유의 투명·블러 문법(<strong>iPhone Liquid Glass</strong> · <strong>Galaxy One UI/M3 Frosted Blur</strong> · <strong>Windows 11 Fluent 2 Acrylic/Mica</strong> · <strong>MacBook Vibrancy Glass</strong>)에 맞춰 반사 림 하이라이트와 실시간 배경 블러를 적용했습니다.</p>
+        </div>
+        <div class="stage-toolbar">
+          <button class="ctrl-chip" data-ctrl="rotate-ios"></button>
+          <button class="ctrl-chip" data-ctrl="rotate-android"></button>
+        </div>
+      </div>
+
+      <!-- 4-Platform Summary Strip -->
+      <section class="overview-hero-strip" aria-label="플랫폼별 디자인 방향 요약">
+        <a class="spec-pill-card" href="./ios.html" style="text-decoration:none;color:inherit">
+          <div class="spec-pill-top">
+            <span class="spec-pill-os">iOS (iPhone 16 Pro)</span>
+            <span class="spec-pill-tag">Apple HIG</span>
+          </div>
+          <p class="spec-pill-desc">순수 OLED 블랙, 22pt 스쿼클 패드, 상단 2-PC 원탭 스위처, 세로/가로 Dynamic Island 안전영역 대응.</p>
+        </a>
+
+        <a class="spec-pill-card" href="./android.html" style="text-decoration:none;color:inherit">
+          <div class="spec-pill-top">
+            <span class="spec-pill-os">Android (Galaxy S22)</span>
+            <span class="spec-pill-tag">Material 3</span>
+          </div>
+          <p class="spec-pill-desc">Tonal 표면 계층, 세그먼트 PC 버튼, 확장 FAB, 활성 필 네비게이션 바 및 가로 Navigation Rail 전환.</p>
+        </a>
+
+        <a class="spec-pill-card" href="./windows.html" style="text-decoration:none;color:inherit">
+          <div class="spec-pill-top">
+            <span class="spec-pill-os">Windows 11</span>
+            <span class="spec-pill-tag">Fluent 2 Mica</span>
+          </div>
+          <p class="spec-pill-desc">작업 표시줄 트레이 플라이아웃 + Mica 메인 창, Core Audio 출력 제어(소리 설정 fallback), QR 페어링.</p>
+        </a>
+
+        <a class="spec-pill-card" href="./macos.html" style="text-decoration:none;color:inherit">
+          <div class="spec-pill-top">
+            <span class="spec-pill-os">macOS 14+</span>
+            <span class="spec-pill-tag">macOS HIG</span>
+          </div>
+          <p class="spec-pill-desc">상단 메뉴 막대 팝오버 + 반투명 사이드바 창, Core Audio 재조회, Bridge 직접 제어 및 iPhone BLE 중계.</p>
+        </a>
+      </section>
+
+      <!-- Live 4-Platform Interactive Showcase Grid -->
+      <section class="overview-showcase-grid">
+        <!-- 1. iOS -->
+        <article class="platform-frame-card">
+          <div class="frame-card-head">
+            <div class="frame-card-title">
+              <h2>01 · iOS 앱</h2>
+              <span class="frame-card-badge">iPhone 16 Pro · React Native</span>
+            </div>
+            <div class="frame-card-actions">
+              <button class="ctrl-chip" data-ctrl="rotate-ios"></button>
+              <a class="ctrl-chip" href="./ios.html" style="text-decoration:none">크게 보기 →</a>
+            </div>
+          </div>
+          <div class="frame-stage-center">
+            <div data-mount="ios"></div>
+          </div>
+        </article>
+
+        <!-- 2. Android -->
+        <article class="platform-frame-card">
+          <div class="frame-card-head">
+            <div class="frame-card-title">
+              <h2>02 · Android 앱</h2>
+              <span class="frame-card-badge">Galaxy S22 · Material 3</span>
+            </div>
+            <div class="frame-card-actions">
+              <button class="ctrl-chip" data-ctrl="rotate-android"></button>
+              <a class="ctrl-chip" href="./android.html" style="text-decoration:none">크게 보기 →</a>
+            </div>
+          </div>
+          <div class="frame-stage-center">
+            <div data-mount="android"></div>
+          </div>
+        </article>
+
+        <!-- 3. Windows 11 -->
+        <article class="platform-frame-card wide">
+          <div class="frame-card-head">
+            <div class="frame-card-title">
+              <h2>03 · Windows 11 프로그램</h2>
+              <span class="frame-card-badge">Fluent 2 Mica · System Tray Flyout + Main Window</span>
+            </div>
+            <div class="frame-card-actions">
+              <button class="ctrl-chip" data-ctrl="relay"></button>
+              <a class="ctrl-chip" href="./windows.html" style="text-decoration:none">크게 보기 →</a>
+            </div>
+          </div>
+          <div class="frame-stage-center">
+            <div data-mount="windows" style="width:100%;display:flex;justify-content:center"></div>
+          </div>
+        </article>
+
+        <!-- 4. macOS 14+ -->
+        <article class="platform-frame-card wide">
+          <div class="frame-card-head">
+            <div class="frame-card-title">
+              <h2>04 · macOS 14+ 프로그램</h2>
+              <span class="frame-card-badge">macOS HIG · Menu Bar Popover + Vibrancy Window</span>
+            </div>
+            <div class="frame-card-actions">
+              <button class="ctrl-chip" data-ctrl="relay"></button>
+              <a class="ctrl-chip" href="./macos.html" style="text-decoration:none">크게 보기 →</a>
+            </div>
+          </div>
+          <div class="frame-stage-center">
+            <div data-mount="macos" style="width:100%;display:flex;justify-content:center"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

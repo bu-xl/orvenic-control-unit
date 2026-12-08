@@ -1,0 +1,175 @@
+/* ==========================================================================
+   ORVENIC Control Unit — Liquid Glass & Native Blur Design Tokens (v0.2)
+   NOTE: Web approximation of Apple Liquid Glass, One UI / M3 Frosted Blur,
+   Windows 11 Fluent 2 Acrylic/Mica, and macOS Vibrancy using layered
+   backdrop-filter, specular rim highlights, and solid fallbacks.
+   ========================================================================== */
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Core Brand Accent — Warm Amber / Hardware Signal Glow */
+  --brand-accent: #F59E0B;
+  --brand-accent-bright: #FFBE42;
+  --brand-accent-deep: #D97706;
+  --brand-accent-soft: rgba(245, 158, 11, 0.18);
+  --brand-accent-border: rgba(255, 190, 66, 0.42);
+
+  /* Semantic Status Tokens (Color + Text redundancy for accessibility) */
+  --status-ok: #34D399;
+  --status-ok-soft: rgba(52, 211, 153, 0.16);
+  --status-warn: #FBBF24;
+  --status-warn-soft: rgba(251, 191, 36, 0.18);
+  --status-err: #F87171;
+  --status-err-soft: rgba(248, 113, 113, 0.18);
+  --status-info: #38BDF8;
+  --status-info-soft: rgba(56, 189, 248, 0.16);
+  --status-muted: #94A3B8;
+  --status-muted-soft: rgba(148, 163, 184, 0.16);
+
+  /* Studio Backdrop */
+  --studio-bg: #07090E;
+  --studio-surface: rgba(18, 22, 32, 0.72);
+  --studio-surface-2: rgba(28, 34, 48, 0.68);
+  --studio-border: rgba(255, 255, 255, 0.11);
+  --studio-border-strong: rgba(255, 255, 255, 0.22);
+  --studio-text: #F8FAFC;
+  --studio-text-2: rgba(226, 232, 240, 0.72);
+  --studio-text-3: rgba(148, 163, 184, 0.62);
+
+  /* Typography */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-ios: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --font-android: 'Pretendard Variable', 'Roboto', 'Noto Sans KR', sans-serif;
+  --font-windows: 'Segoe UI Variable', 'Segoe UI', 'Pretendard Variable', 'Malgun Gothic', sans-serif;
+  --font-macos: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Spring Motion Curves */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Specular Rim & Liquid Glass Refraction Shadows */
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --glass-rim-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+
+  /* ========================================================================
+     Platform 1: iPhone (iOS Liquid Glass Approximation)
+     High specular edge refraction + crystal translucent layers + floating pill bar
+     ======================================================================== */
+  --ios-glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.10) 100%);
+  --ios-glass-elevated: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --ios-glass-border: rgba(255, 255, 255, 0.24);
+  --ios-text: #FFFFFF;
+  --ios-text-2: rgba(248, 250, 252, 0.76);
+  --ios-text-3: rgba(226, 232, 240, 0.52);
+  --ios-radius-card: 24px;
+  --ios-radius-pad: 26px;
+
+  /* ========================================================================
+     Platform 2: Galaxy (Android One UI 8 + Material 3 Translucent Glass)
+     Soft milky tinted blur + deep slate-amber tonal harmony + floating capsule nav
+     ======================================================================== */
+  --m3-glass-card: linear-gradient(160deg, rgba(218, 230, 255, 0.13) 0%, rgba(16, 20, 32, 0.42) 100%);
+  --m3-glass-high: linear-gradient(160deg, rgba(235, 242, 255, 0.19) 0%, rgba(28, 34, 52, 0.52) 100%);
+  --m3-outline: rgba(214, 226, 255, 0.20);
+  --m3-outline-variant: rgba(214, 226, 255, 0.12);
+  --m3-primary: #FFC45A;
+  --m3-on-primary: #271500;
+  --m3-primary-container: rgba(245, 158, 11, 0.26);
+  --m3-on-primary-container: #FFE4B3;
+  --m3-text: #F4F7FF;
+  --m3-text-2: rgba(216, 225, 244, 0.74);
+  --m3-radius-card: 26px;
+  --m3-radius-pad: 28px;
+
+  /* ========================================================================
+     Platform 3: Windows 11 (Fluent Design 2 — Acrylic & Mica Alt Glass)
+     Crisp 1px top specular bevel + translucent Acrylic flyout + soft Mica window
+     ======================================================================== */
+  --win-mica: rgba(24, 29, 40, 0.62);
+  --win-layer: rgba(20, 24, 34, 0.52);
+  --win-card: rgba(255, 255, 255, 0.085);
+  --win-card-hover: rgba(255, 255, 255, 0.13);
+  --win-stroke: rgba(255, 255, 255, 0.13);
+  --win-stroke-top: rgba(255, 255, 255, 0.26);
+  --win-accent: #F59E0B;
+  --win-accent-text: #181002;
+  --win-text: #FFFFFF;
+  --win-text-2: rgba(240, 244, 255, 0.76);
+  --win-text-3: rgba(200, 210, 232, 0.54);
+  --win-radius-win: 12px;
+  --win-radius-card: 10px;
+  --win-radius-ctrl: 6px;
+
+  /* ========================================================================
+     Platform 4: MacBook (macOS Liquid Glass & Vibrancy)
+     Ultra-luminous frosted sidebar + floating refracted Menu Bar Popover
+     ======================================================================== */
+  --mac-window: rgba(22, 26, 36, 0.58);
+  --mac-sidebar: rgba(255, 255, 255, 0.08);
+  --mac-popover: linear-gradient(160deg, rgba(42, 48, 66, 0.68), rgba(20, 24, 34, 0.74));
+  --mac-card: rgba(255, 255, 255, 0.09);
+  --mac-card-hover: rgba(255, 255, 255, 0.14);
+  --mac-border: rgba(255, 255, 255, 0.18);
+  --mac-text: rgba(255, 255, 255, 0.96);
+  --mac-text-2: rgba(236, 241, 252, 0.72);
+  --mac-text-3: rgba(200, 210, 230, 0.50);
+  --mac-radius-win: 18px;
+  --mac-radius-popover: 18px;
+  --mac-radius-card: 13px;
+  --mac-radius-ctrl: 9px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+/* Reduced transparency accessibility fallback */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --ios-glass-card: #1B1E28;
+    --ios-glass-elevated: #232836;
+    --m3-glass-card: #1E2230;
+    --m3-glass-high: #262C3D;
+    --win-mica: #1C1F28;
+    --win-layer: #222633;
+    --mac-window: #1D202A;
+    --mac-popover: #222633;
+  }
+}
+
+.os-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.os-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.os-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+}

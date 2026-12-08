@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORVENIC Control Unit — iOS (iPhone 16 Pro) 디자인</title>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/platforms.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="brand-lockup" href="./index.html">
+          <div class="brand-mark">
+            <div class="brand-mark-grid">
+              <span class="brand-mark-cell lit"></span>
+              <span class="brand-mark-cell"></span>
+              <span class="brand-mark-cell"></span>
+              <span class="brand-mark-cell"></span>
+            </div>
+          </div>
+          <div>
+            <div class="brand-name">ORVENIC Control Unit <span class="brand-ver">v0.2 Liquid Glass</span></div>
+            <div class="brand-sub">iPhone · iOS Liquid Glass Translucent UI</div>
+          </div>
+        </a>
+
+        <nav class="studio-nav" aria-label="플랫폼 전환">
+          <a class="studio-nav-btn" href="./index.html"><span class="nav-dot"></span>전체 보기</a>
+          <a class="studio-nav-btn active" href="./ios.html"><span class="nav-dot"></span>iOS</a>
+          <a class="studio-nav-btn" href="./android.html"><span class="nav-dot"></span>Android</a>
+          <a class="studio-nav-btn" href="./windows.html"><span class="nav-dot"></span>Windows 11</a>
+          <a class="studio-nav-btn" href="./macos.html"><span class="nav-dot"></span>macOS</a>
+        </nav>
+
+        <div class="studio-controls">
+          <button class="ctrl-chip" data-ctrl="rotate-ios"></button>
+          <button class="ctrl-chip" data-ctrl="partial"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <h1>iPhone 앱 디자인 (iOS Liquid Glass)</h1>
+          <p>배경 앰비언트 라이트가 은은하게 투과되는 리퀴드 글래스 스쿼클 패드, 상단 유리 캡슐 PC 스위처, 하단 플로팅 글래스 필 탭바 및 요금제·구독 시트를 iPhone 감성에 맞춰 설계했습니다.</p>
+        </div>
+        <div class="stage-toolbar">
+          <button class="ctrl-chip active" data-ctrl="rotate-ios"></button>
+        </div>
+      </div>
+
+      <div class="single-platform-layout">
+        <section class="device-stage-panel">
+          <div data-mount="ios"></div>
+        </section>
+
+        <aside class="inspector-sidebar">
+          <div class="inspector-section">
+            <div class="inspector-label">인터랙션 시나리오 체험</div>
+            <div class="scenario-btn-stack">
+              <button class="scenario-btn" data-ctrl="rotate-ios"><span>세로 / 가로 회전 전환</span><span class="meta">상태 유지</span></button>
+              <button class="scenario-btn" data-action="run-preset" data-preset="game" data-source="ios"><span>게임 프리셋 실행</span><span class="meta">부분 실패</span></button>
+              <button class="scenario-btn" data-action="open-editor" data-platform="ios"><span>프리셋 편집 시트</span><span class="meta">개별 테스트</span></button>
+              <button class="scenario-btn" data-action="open-qr" data-platform="ios"><span>컴퓨터 QR 스캔 시트</span><span class="meta">단기 QR</span></button>
+              <button class="scenario-btn" data-action="open-undo" data-platform="ios"><span>되돌리기 충돌 안내</span><span class="meta">볼륨 변경 감지</span></button>
+              <button class="scenario-btn" data-action="open-paywall" data-platform="ios"><span>Pro 구매 / Cloud+ 구독 시트</span><span class="meta">수익화 UX</span></button>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="inspector-label">iOS 네이티브 설계 포인트</div>
+            <ul class="inspector-list">
+              <li><span class="inspector-bullet"></span><span><strong>OLED 깊이 계층:</strong> 배경 <code>#000000</code>, 그룹 카드 <code>#1C1C1F</code>, 내부 1px 하이라이트로 물리 컨트롤 패드 질감 구현.</span></li>
+              <li><span class="inspector-bullet"></span><span><strong>안전 영역 보호:</strong> 가로 회전 시 Dynamic Island 좌측 안전 영역(34px)을 확보하고 좌측 기기 레일 + 우측 3열 패드로 자동 재배치.</span></li>
+              <li><span class="inspector-bullet"></span><span><strong>한 손 조작:</strong> 하단 탭바(홈·컴퓨터·조명·설정)와 상단 PC 원탭 스위처, 2열 대형 터치 타겟(최소 112pt) 적용.</span></li>
+              <li><span class="inspector-bullet"></span><span><strong>보안·권한:</strong> iOS Keychain에 페어링 키 보관, 로컬 네트워크·Core Bluetooth 권한 상태를 설정 화면에 명시.</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORVENIC Control Unit — macOS 14+ 프로그램 디자인</title>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/platforms.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="brand-lockup" href="./index.html">
+          <div class="brand-mark">
+            <div class="brand-mark-grid">
+              <span class="brand-mark-cell lit"></span>
+              <span class="brand-mark-cell"></span>
+              <span class="brand-mark-cell"></span>
+              <span class="brand-mark-cell"></span>
+            </div>
+          </div>
+          <div>
+            <div class="brand-name">ORVENIC Control Unit <span class="brand-ver">v0.2 Liquid Glass</span></div>
+            <div class="brand-sub">MacBook · macOS Liquid Glass &amp; Frosted Vibrancy</div>
+          </div>
+        </a>
+
+        <nav class="studio-nav" aria-label="플랫폼 전환">
+          <a class="studio-nav-btn" href="./index.html"><span class="nav-dot"></span>전체 보기</a>
+          <a class="studio-nav-btn" href="./ios.html"><span class="nav-dot"></span>iOS</a>
+          <a class="studio-nav-btn" href="./android.html"><span class="nav-dot"></span>Android</a>
+          <a class="studio-nav-btn" href="./windows.html"><span class="nav-dot"></span>Windows 11</a>
+          <a class="studio-nav-btn active" href="./macos.html"><span class="nav-dot"></span>macOS</a>
+        </nav>
+
+        <div class="studio-controls">
+          <button class="ctrl-chip" data-ctrl="relay"></button>
+          <button class="ctrl-chip" data-ctrl="partial"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <h1>MacBook 프로그램 디자인 (macOS Liquid Glass &amp; Vibrancy)</h1>
+          <p>배경 그라데이션을 굴절시키는 반투명 macOS 메뉴 막대, 유리 테두리 하이라이트가 적용된 Menu Bar Popover, 그리고 Frosted Vibrancy 사이드바 창으로 MacBook 네이티브 감성을 완성했습니다.</p>
+        </div>
+        <div class="stage-toolbar">
+          <button class="ctrl-chip" data-ctrl="relay"></button>
+        </div>
+      </div>
+
+      <div class="single-platform-layout">
+        <section class="device-stage-panel" style="padding:20px">
+          <div data-mount="macos" style="width:100%;display:flex;justify-content:center"></div>
+        </section>
+
+        <aside class="inspector-sidebar">
+          <div class="inspector-section">
+            <div class="inspector-label">macOS 시나리오 테스트</div>
+            <div class="scenario-btn-stack">
+              <button class="scenario-btn" data-ctrl="relay"><span>iPhone BLE 중계 끊김/복구</span><span class="meta">실시간 전환</span></button>
+              <button class="scenario-btn" data-action="set-tab" data-platform="macos" data-tab="audio"><span>Core Audio 출력 · 앱 탭</span><span class="meta">재조회 확인</span></button>
+              <button class="scenario-btn" data-action="set-tab" data-platform="macos" data-tab="lights"><span>조명 탭 (Bridge vs BLE)</span><span class="meta">중계 상태</span></button>
+              <button class="scenario-btn" data-action="set-tab" data-platform="macos" data-tab="pair"><span>단기 QR 페어링 화면</span><span class="meta">로컬 암호화</span></button>
+              <button class="scenario-btn" data-action="run-preset" data-preset="work" data-source="macos"><span>업무 프리셋 실행</span><span class="meta">Mac + 책상 조명</span></button>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="inspector-label">macOS 네이티브 설계 포인트</div>
+            <ul class="inspector-list">
+              <li><span class="inspector-bullet"></span><span><strong>Menu Bar Extra Popover:</strong> 상단 메뉴 막대 아이콘 아래 캐럿(삼각형)이 붙은 14pt 반투명 팝오버에서 출력 장치·즐겨찾기·조명을 즉시 제어.</span></li>
+              <li><span class="inspector-bullet"></span><span><strong>Vibrancy Sidebar Window:</strong> 좌측 트래픽 라이트와 반투명 소스 리스트(190px), 상단 통합 툴바(로컬 네트워크 권한 배지 + QR 표시 버튼) 구성.</span></li>
+              <li><span class="inspector-bullet"></span><span><strong>모바일-데스크톱 동기화:</strong> 모바일을 기준 저장소로 두고 Mac 즐겨찾기 복사·동기화 시각을 헤더에 명시.</span></li>
+              <li><span class="inspector-bullet"></span><span><strong>보안·권한:</strong> macOS Keychain 및 로컬 네트워크 권한 상태를 즉시 확인 가능.</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
