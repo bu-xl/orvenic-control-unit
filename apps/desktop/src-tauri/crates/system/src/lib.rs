@@ -127,7 +127,9 @@ pub fn validate_target(kind: &str, target: &str) -> Result<String, &'static str>
 }
 
 mod launch;
+mod media;
 pub use launch::{forget_web, launch_registered, Launched};
+pub use media::{app_states, AppState, Watched};
 
 /// 등록 앱이 떠 있는지 프로세스 목록으로 확인한다. 바로가기(.lnk)와 주소는 확인할 수 없어 false.
 pub fn is_running(target: &str) -> bool {

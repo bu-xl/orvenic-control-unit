@@ -422,6 +422,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         };
         advertise(&mdns, &hub);
         hub.start_relay();
+        tokio::spawn(hub.clone().watch_apps());
         let watcher = hub.clone();
         tokio::spawn(async move {
             // 다른 앱이나 키보드로 바꾼 음량·출력도 화면과 폰에 반영한다.

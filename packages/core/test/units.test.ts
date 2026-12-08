@@ -1,4 +1,4 @@
-import type { Bridge, Light } from '@orvenic/protocol';
+import type { Bridge, FavoritesBundle, Light } from '@orvenic/protocol';
 import { describe, expect, it } from 'vitest';
 import {
   actionLabel,
@@ -18,6 +18,7 @@ import {
   HueError,
   hueLightPort,
   hueLights,
+  inWindow,
   hueLink,
   maskSecrets,
   memoryStore,
@@ -422,5 +423,55 @@ describe('밝기 바', () => {
     stale = true;
     await app.setLight({ kind: 'light', id: light!.id }, { on: true, brightness: 100 });
     expect(app.getState().lightStates[light!.id]?.brightness).toBe(100);
+  });
+});
+
+describe('자동화', () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 8, h, m);
+
+  it('시간대: 낮 구간, 자정을 넘는 구간, 하루 종일', () => {
+    expect(inWindow({ from: '18:00', to: '23:00' }, at(19))).toBe(true);
+    expect(inWindow({ from: '18:00', to: '23:00' }, at(23))).toBe(false);
+    expect(inWindow({ from: '22:00', to: '02:00' }, at(1, 30))).toBe(true);
+    expect(inWindow({ from: '22:00', to: '02:00' }, at(12))).toBe(false);
+    expect(inWindow(null, at(3))).toBe(true);
+  });
+
+  it('PC가 앱 재생을 알리면 맞는 자동화의 프리셋만 실행하고, 그 프리셋은 즐겨찾기가 아니어도 PC로 보낸다', async () => {
+    const bundles: [string, FavoritesBundle][] = [];
+    const world = new DemoWorld();
+    const app = new App({
+      surface: 'mobile',
+      computers: world.computerPort(),
+      lights: world.lightPort('mobile'),
+      storage: memoryStore(),
+      defaultLocale: 'ko',
+      seed: () => world.seed(),
+      pushFavorites: async (id, bundle) => void bundles.push([id, bundle]),
+    });
+    await app.init();
+    const pc = app.getState().data.computers[0]!;
+    const preset = app.getState().data.presets[0]!;
+    app.saveAutomation({ id: 'auto1', enabled: true, computerId: pc.id, appId: 'netflix', on: 'play', window: null, presetId: preset.id });
+    await Promise.resolve();
+    const sent = bundles.filter(([id]) => id === pc.id).at(-1)![1];
+    expect(bundles.filter(([id]) => id !== pc.id).every(([, b]) => b.automations.length === 0)).toBe(true);
+    expect(sent.automations.map((a) => a.id)).toEqual(['auto1']);
+    expect(sent.presets.some((p) => p.id === preset.id)).toBe(true);
+
+    const ran: string[] = [];
+    // 실행 자체는 엔진 테스트가 본다. 여기서는 어떤 프리셋이 불렸는지만 본다.
+    app.runPreset = async (id) => {
+      ran.push(id);
+      return null;
+    };
+    await app.handleAppSignal(pc.id, 'netflix', 'pause');
+    await app.handleAppSignal('other-pc', 'netflix', 'play');
+    expect(ran).toEqual([]);
+    await app.handleAppSignal(pc.id, 'netflix', 'play');
+    expect(ran).toEqual([preset.id]);
+
+    app.deletePreset(preset.id);
+    expect(app.getState().data.automations).toEqual([]);
   });
 });

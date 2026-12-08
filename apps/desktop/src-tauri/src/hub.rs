@@ -370,6 +370,27 @@ impl Hub {
     }
 
     /// 상태가 달라졌으면 화면과 연결된 폰에 알린다.
+    /// 등록 앱이 열리고·재생하고·멈추고·닫히는 걸 1.5초마다 보고, 바뀐 것만 화면에 알린다(자동화가 받는다).
+    /// 처음 본 앱은 기준만 잡는다(등록하자마자 '열림'으로 자동화가 돌지 않게).
+    pub async fn watch_apps(self: Arc<Self>) {
+        let mut last: HashMap<String, ocu_system::AppState> = HashMap::new();
+        let mut tick = tokio::time::interval(Duration::from_millis(1500));
+        loop {
+            tick.tick().await;
+            let Ok(apps) = self.store.apps() else { continue };
+            let watched: Vec<ocu_system::Watched> =
+                apps.into_iter().map(|a| ocu_system::Watched { home: self.web_root.join(&a.id), id: a.id, kind: a.kind, target: a.target }).collect();
+            let Ok(states) = blocking(move || ocu_system::app_states(&watched)).await else { continue };
+            last.retain(|id, _| states.iter().any(|(s, _)| s == id));
+            for (id, now) in states {
+                let Some(before) = last.insert(id.clone(), now) else { continue };
+                for signal in app_signals(before, now) {
+                    (self.emit)("app-signal", json!({ "appId": id, "signal": signal }));
+                }
+            }
+        }
+    }
+
     pub async fn publish_state(&self) {
         let Ok(state) = self.state().await else {
             return;
@@ -637,5 +658,33 @@ impl Hub {
             self.unlink(link);
         }
         reason
+    }
+}
+
+/// 앱 상태 변화 → 자동화 신호. 재생 중에 닫으면 멈춤과 닫힘을 둘 다 보낸다.
+fn app_signals(before: ocu_system::AppState, now: ocu_system::AppState) -> &'static [&'static str] {
+    use ocu_system::AppState::{Closed, Open, Playing};
+    match (before, now) {
+        (Closed, Open) => &["open"],
+        (Closed, Playing) => &["open", "play"],
+        (Open, Playing) => &["play"],
+        (Playing, Open) => &["pause"],
+        (Playing, Closed) => &["pause", "close"],
+        (Open, Closed) => &["close"],
+        _ => &[],
+    }
+}
+
+#[cfg(test)]
+mod signal_tests {
+    use super::*;
+
+    #[test]
+    fn app_state_changes_become_automation_signals() {
+        use ocu_system::AppState::{Closed, Open, Playing};
+        assert_eq!(app_signals(Closed, Playing), ["open", "play"]);
+        assert_eq!(app_signals(Playing, Open), ["pause"]);
+        assert_eq!(app_signals(Playing, Closed), ["pause", "close"]);
+        assert!(app_signals(Open, Open).is_empty());
     }
 }

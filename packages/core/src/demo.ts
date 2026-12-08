@@ -107,6 +107,7 @@ export class DemoWorld {
     });
     return {
       schemaVersion: SCHEMA_VERSION,
+      automations: [],
       computers: [computer(DEMO.win, n.win, 'windows', 'a', '192.168.0.12'), computer(DEMO.mac, n.mac, 'macos', 'b', '192.168.0.15')],
       lights: this.lights(locale),
       groups: [

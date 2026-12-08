@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App as Store, NO_ENTITLEMENT, type EntitlementState } from '@orvenic/core';
-import { ComputerState, FavoritesBundle, type Locale } from '@orvenic/protocol';
+import { AppSignal, ComputerState, FavoritesBundle, type Locale } from '@orvenic/protocol';
 import { Root } from './App';
 import { demoBackend, tauriBackend, type Backend } from './backend';
 import { applyGlass, GLASS_KEY } from './ui';
@@ -45,6 +45,14 @@ async function connect(store: Store, backend: Backend): Promise<void> {
     };
     const syncEntitlement = async () => store.setEntitlement(entitlementFrom(await native.entitlement()));
     backend.on('favorites', () => void takeFavorites());
+    // 등록 앱이 재생·멈춤·열림·닫힘 → 자동화. 창이 둘이면 메인 창만 실행한다(같은 프리셋이 두 번 돌지 않게).
+    if (backend.view === 'main') {
+      backend.on('app-signal', (payload) => {
+        if (typeof payload !== 'object' || payload === null || !('appId' in payload) || !('signal' in payload)) return;
+        const signal = AppSignal.safeParse(payload.signal);
+        if (typeof payload.appId === 'string' && signal.success) void store.handleAppSignal(device.id, payload.appId, signal.data);
+      });
+    }
     backend.on('entitlement', () => void syncEntitlement());
     backend.on('kv', (payload) => {
       const from = typeof payload === 'object' && payload !== null && 'from' in payload ? payload.from : null;

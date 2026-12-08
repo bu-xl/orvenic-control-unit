@@ -42,7 +42,7 @@ export interface Device {
   relay: boolean;
 }
 
-export type BackendEvent = 'pc-state' | 'phones' | 'favorites' | 'entitlement' | 'relay' | 'kv' | 'demo';
+export type BackendEvent = 'pc-state' | 'phones' | 'favorites' | 'entitlement' | 'relay' | 'kv' | 'demo' | 'app-signal';
 
 /** 실제 앱에서만 되는 일. 데모에서는 null이고 화면은 해당 조작을 감춘다. */
 export interface Native {

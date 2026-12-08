@@ -151,7 +151,9 @@ describe('phone (TypeScript) ↔ desktop hub (Rust)', () => {
       expect((err as RpcError).code).toBe('output_unavailable');
       return;
     }
-    await phone.call('audio.setVolume', { volume: before.volume }, { op: 'e2e-vol' });
+    // HDMI·에어플레이처럼 소프트웨어 볼륨이 없는 출력이면 약속된 오류 코드인지만 본다.
+    const set = await phone.call('audio.setVolume', { volume: before.volume }, { op: 'e2e-vol' }).catch((err: unknown) => err);
+    if (set instanceof RpcError) return void expect(set.code).toBe('unsupported');
     const after = ComputerState.parse(await phone.call('state.get', {}));
     expect(after.volume).toBe(before.volume);
   });
@@ -163,7 +165,7 @@ describe('phone (TypeScript) ↔ desktop hub (Rust)', () => {
   });
 
   it('즐겨찾기 묶음을 받아 화면에 알린다', async () => {
-    const bundle: FavoritesBundle = { presets: [], lights: [], groups: [], bridges: [], fromPhoneId: PHONE.phoneId, sentAt: Date.now() };
+    const bundle: FavoritesBundle = { presets: [], lights: [], groups: [], bridges: [], automations: [], fromPhoneId: PHONE.phoneId, sentAt: Date.now() };
     await phone.call('favorites.put', bundle);
     const event = (await hub.event('favorites')) as { payload: FavoritesBundle };
     expect(event.payload.fromPhoneId).toBe(PHONE.phoneId);

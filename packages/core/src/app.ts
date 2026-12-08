@@ -3,6 +3,8 @@
  * 화면이 회전하거나 다시 그려져도 이 객체는 그대로이므로 초안과 실행 결과가 사라지지 않는다.
  */
 import {
+  Automation,
+  type AppSignal,
   Preset,
   SCHEMA_VERSION,
   Snapshot,
@@ -23,6 +25,7 @@ import {
 } from '@orvenic/protocol';
 import { Engine, type UndoPlan } from './engine';
 import { findDuplicates } from './lights';
+import { matchAutomations } from './automation';
 import {
   canAddComputer,
   canAddPage,
@@ -149,6 +152,7 @@ export function emptySnapshot(locale: Locale): Snapshot {
     presets: [],
     runs: [],
     settings: { locale, bleHostPhoneId: null, pages: [locale === 'ko' ? '홈' : 'Home'], selectedComputerId: null },
+    automations: [],
   };
 }
 
@@ -230,7 +234,7 @@ export class App {
     this.set({ data: { ...this.state.data, ...change } });
     if (save) this.persist();
     // 폰에서 조명·그룹·Bridge가 바뀌면 연결된 모든 PC에 보낸다. PC는 이 목록으로 같은 조명을 직접(Bridge) 또는 폰을 거쳐(BLE) 조작한다.
-    if (save && ('lights' in change || 'groups' in change || 'bridges' in change)) this.touchFavorites(this.state.data.computers.map((c) => c.id));
+    if (save && ('lights' in change || 'groups' in change || 'bridges' in change || 'automations' in change)) this.touchFavorites(this.state.data.computers.map((c) => c.id));
   }
 
   private notify(key: NoticeKey, reason?: Reason): void {
@@ -486,7 +490,7 @@ export class App {
   deletePreset(id: string): void {
     const preset = this.state.data.presets.find((p) => p.id === id);
     if (!preset) return;
-    this.setData({ presets: this.state.data.presets.filter((p) => p.id !== id) });
+    this.setData({ presets: this.state.data.presets.filter((p) => p.id !== id), automations: this.state.data.automations.filter((a) => a.presetId !== id) });
     if (this.state.draft?.id === id) this.set({ draft: null });
     this.touchFavorites(preset.favoriteOn);
   }
@@ -547,8 +551,12 @@ export class App {
     if (!push || !this.state.data.computers.some((c) => c.id === computerId)) return;
     this.set({ favoritesSync: { ...this.state.favoritesSync, [computerId]: 'pending' } });
     const { presets, lights, groups, bridges } = this.state.data;
+    // 자동화가 실행할 프리셋은 즐겨찾기가 아니어도 그 PC에 있어야 한다.
+    const automations = this.state.data.automations.filter((a) => a.computerId === computerId);
+    const needed = new Set(automations.map((a) => a.presetId));
     const bundle: FavoritesBundle = {
-      presets: presets.filter((p) => p.favoriteOn.includes(computerId)),
+      automations,
+      presets: presets.filter((p) => p.favoriteOn.includes(computerId) || needed.has(p.id)),
       lights,
       groups,
       bridges,
@@ -565,7 +573,7 @@ export class App {
 
   /** 데스크톱: 폰이 보내 준 즐겨찾기로 교체한다. */
   importFavorites(bundle: FavoritesBundle): void {
-    this.setData({ presets: bundle.presets, lights: bundle.lights, groups: bundle.groups, bridges: bundle.bridges });
+    this.setData({ presets: bundle.presets, lights: bundle.lights, groups: bundle.groups, bridges: bundle.bridges, automations: bundle.automations });
     void this.refreshAll();
   }
 
@@ -666,11 +674,35 @@ export class App {
     if (trimmed) this.setData({ computers: this.state.data.computers.map((c) => (c.id === id ? { ...c, name: trimmed } : c)) });
   }
 
+  // ── 자동화 ─────────────────────────────────────────────────────────────
+
+  /** 폰에서 만들고 고친다. 바뀌면 setData가 그 PC로 보낸다. */
+  saveAutomation(automation: Automation): void {
+    const parsed = Automation.parse(automation);
+    const list = this.state.data.automations;
+    this.setData({ automations: list.some((a) => a.id === parsed.id) ? list.map((a) => (a.id === parsed.id ? parsed : a)) : [...list, parsed] });
+  }
+
+  removeAutomation(id: string): void {
+    this.setData({ automations: this.state.data.automations.filter((a) => a.id !== id) });
+  }
+
+  newAutomationId(): string {
+    return this.newId();
+  }
+
+  /** 데스크톱: 허브가 알려 준 등록 앱의 상태 변화. 맞는 자동화의 프리셋을 실행한다. */
+  async handleAppSignal(computerId: string, appId: string, signal: AppSignal): Promise<void> {
+    const hits = matchAutomations(this.state.data.automations, computerId, appId, signal, new Date(this.now()));
+    for (const a of hits) await this.runPreset(a.presetId);
+  }
+
   removeComputer(id: string): void {
     const { computers, presets, settings } = this.state.data;
     const rest = computers.filter((c) => c.id !== id);
     this.setData({
       computers: rest,
+      automations: this.state.data.automations.filter((a) => a.computerId !== id),
       presets: presets.map((p) => ({ ...p, favoriteOn: p.favoriteOn.filter((c) => c !== id) })),
       settings: { ...settings, selectedComputerId: settings.selectedComputerId === id ? (rest[0]?.id ?? null) : settings.selectedComputerId },
     });

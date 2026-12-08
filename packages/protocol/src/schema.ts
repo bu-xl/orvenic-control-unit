@@ -209,6 +209,25 @@ export const Settings = z.object({
 });
 export type Settings = z.infer<typeof Settings>;
 
+/** PC에서 등록한 앱·웹 앱의 상태 변화. play/pause는 그 앱이 '지금 재생 중'으로 잡힐 때만 온다. */
+export const AppSignal = z.enum(['play', 'pause', 'open', 'close']);
+export type AppSignal = z.infer<typeof AppSignal>;
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+/** 자동화: 그 PC의 등록 앱에서 일이 생기면(재생·멈춤·열림·닫힘) 프리셋을 실행한다. 시간대를 주면 그때만. */
+export const Automation = z.object({
+  id,
+  enabled: z.boolean(),
+  computerId: id,
+  appId: id,
+  on: AppSignal,
+  /** 이 시간대에만(자정을 넘겨도 된다: 22:00~02:00). null이면 언제나 */
+  window: z.object({ from: hhmm, to: hhmm }).nullable(),
+  presetId: id,
+});
+export type Automation = z.infer<typeof Automation>;
+
 export const Snapshot = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   computers: z.array(Computer),
@@ -218,6 +237,8 @@ export const Snapshot = z.object({
   presets: z.array(Preset),
   runs: z.array(Run),
   settings: Settings,
+  /** 나중에 추가된 필드라 예전 저장본에는 없다 → 빈 목록 */
+  automations: z.array(Automation).default([]),
 });
 export type Snapshot = z.infer<typeof Snapshot>;
 
@@ -227,6 +248,8 @@ export const FavoritesBundle = z.object({
   lights: z.array(Light),
   groups: z.array(LightGroup),
   bridges: z.array(Bridge),
+  /** 이 PC의 자동화만. 예전 폰이 보낸 묶음에는 없다 */
+  automations: z.array(Automation).default([]),
   fromPhoneId: id,
   sentAt: z.number(),
 });

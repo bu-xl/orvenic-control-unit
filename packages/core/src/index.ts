@@ -2,6 +2,7 @@ export * from './ports';
 export * from './engine';
 export * from './policy';
 export * from './lights';
+export * from './automation';
 export * from './hue';
 export * from './demo';
 export * from './app';

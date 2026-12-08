@@ -93,7 +93,7 @@ fn browser_args(url: &str, profile: &Path) -> [String; 4] {
 }
 
 /// 이 프로필을 쓰는 브라우저 본체 프로세스(렌더러 등 `--type=` 하위 프로세스는 뺀다).
-fn web_pid(profile: &Path) -> Option<sysinfo::Pid> {
+pub(crate) fn web_pid(profile: &Path) -> Option<sysinfo::Pid> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
     let flag = format!("--user-data-dir={}", profile.display());
     let mut system = System::new();
