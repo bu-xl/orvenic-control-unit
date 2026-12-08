@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Control Unit",
+    "slug": "orvenic-control-unit",
+    "version": "1.0.0",
+    "scheme": "orvenic",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#15171C",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.orvenic.controlunit",
+      "supportsTablet": false,
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "같은 Wi-Fi의 PC와 Hue Bridge를 찾고 제어하는 데 사용합니다.",
+        "NSBonjourServices": ["_orvenic-cu._tcp", "_hue._tcp"],
+        "NSBluetoothAlwaysUsageDescription": "가까운 Bluetooth 조명을 켜고 끄는 데 사용합니다.",
+        "NSCameraUsageDescription": "PC 프로그램에 표시된 연결 QR을 읽는 데 사용합니다.",
+        "NSUserTrackingUsageDescription": "허용하면 관련성 높은 광고를 보여 드립니다. 거부해도 모든 기능을 쓸 수 있습니다.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.orvenic.controlunit",
+      "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#15171C" },
+      "permissions": [
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+      ],
+      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"]
+    },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-localization",
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-apple-authentication",
+      "expo-web-browser",
+      ["expo-camera", { "cameraPermission": "PC 프로그램에 표시된 연결 QR을 읽는 데 사용합니다.", "recordAudioAndroid": false }],
+      ["expo-tracking-transparency", { "userTrackingPermission": "허용하면 관련성 높은 광고를 보여 드립니다. 거부해도 모든 기능을 쓸 수 있습니다." }],
+      ["react-native-ble-plx", { "isBackgroundEnabled": false, "modes": [], "neverForLocation": true, "bluetoothAlwaysPermission": "가까운 Bluetooth 조명을 켜고 끄는 데 사용합니다." }],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true,
+          "userTrackingUsageDescription": "허용하면 관련성 높은 광고를 보여 드립니다. 거부해도 모든 기능을 쓸 수 있습니다."
+        }
+      ],
+      ["expo-build-properties", { "ios": { "deploymentTarget": "16.4" }, "android": { "minSdkVersion": 26 } }]
+    ]
+  }
+}

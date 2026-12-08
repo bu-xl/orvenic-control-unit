@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { App } from '@orvenic/core';
+import { demoBackend } from '../src/backend';
+
+/** 웹 미리보기(데모)가 화면과 같은 방식으로 스토어를 만들고, 무료 한도와 프리셋 실행이 동작하는지 본다. */
+describe('mobile demo backend', () => {
+  it('runs a preset and enforces the 2-preset free limit', async () => {
+    const backend = demoBackend('ko');
+    const app = new App({
+      surface: 'mobile',
+      computers: backend.computers,
+      lights: backend.lights,
+      storage: backend.storage,
+      defaultLocale: 'ko',
+      seed: backend.seed,
+      pushFavorites: backend.pushFavorites,
+      phoneId: backend.phoneId,
+    });
+    await app.init();
+    const detach = backend.attach(app);
+
+    const run = await app.runPreset('p-game');
+    expect(run?.items.length).toBeGreaterThan(0);
+    expect(app.getState().data.runs[0]?.status).not.toBe('running');
+
+    // 시드에 프리셋 2개 → 무료에서는 새 프리셋을 시작할 수 없다.
+    expect(app.startDraft()).toMatchObject({ ok: false, reason: 'preset_limit' });
+
+    // 데모 결제(Pro) 뒤에는 열린다.
+    app.setEntitlement(await backend.billing.purchase('pro'));
+    expect(app.startDraft().ok).toBe(true);
+    detach();
+  });
+});
