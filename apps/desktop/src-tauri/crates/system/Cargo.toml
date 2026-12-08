@@ -1,0 +1,24 @@
+[package]
+name = "ocu-system"
+version = "1.0.0"
+edition = "2021"
+publish = false
+description = "이 컴퓨터의 소리 장치와 등록 앱을 다루는 OS 어댑터 (macOS Core Audio / Windows Core Audio)"
+
+[dependencies]
+open = "5"
+serde = { version = "1", features = ["derive"] }
+sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+
+[target.'cfg(windows)'.dependencies]
+com-policy-config = "0.6"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Devices_FunctionDiscovery",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Variant",
+  "Win32_UI_Shell_PropertiesSystem",
+] }
