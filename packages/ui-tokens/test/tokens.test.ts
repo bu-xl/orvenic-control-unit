@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ItemStatus } from '@orvenic/protocol';
 import { describe, expect, it } from 'vitest';
-import { brand, findStyleViolations, layoutFor, statusTone, tone } from '../src';
+import { ambientGlow, brand, findStyleViolations, layoutFor, MAX_GLOWS, statusTone, tone, WARM_WHITE } from '../src';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -80,4 +80,51 @@ describe('앱 소스 검사', () => {
       if (existsSync(join(root, app))) expect(files.length).toBeGreaterThan(0);
     });
   }
+});
+
+describe('ambientGlow', () => {
+  const light = (id: string, over: Partial<{ color: string | null; brightness: number; on: boolean; reachable: boolean }> = {}) => ({
+    id,
+    color: '#3366FF',
+    brightness: 50,
+    on: true,
+    reachable: true,
+    ...over,
+  });
+
+  it('켜져 있고 닿는 조명만 빛나고, 꺼진 조명은 같은 자리에서 0이 된다', () => {
+    const on = ambientGlow([light('a'), light('b')]);
+    const off = ambientGlow([light('a', { on: false }), light('b', { reachable: false })]);
+    expect(on.map((s) => s.alpha > 0)).toEqual([true, true]);
+    expect(off.map((s) => s.alpha)).toEqual([0, 0]);
+    expect(off.map((s) => [s.x, s.y])).toEqual(on.map((s) => [s.x, s.y]));
+  });
+
+  it('밝을수록 진하고 넓게 번진다', () => {
+    const [dim, bright] = ambientGlow([light('a', { brightness: 10 }), light('b', { brightness: 100 })]);
+    expect(bright!.alpha).toBeGreaterThan(dim!.alpha);
+    expect(bright!.radius).toBeGreaterThan(dim!.radius);
+    expect(bright!.alpha).toBeLessThanOrEqual(0.7);
+  });
+
+  it('같은 밝기면 흰빛은 짙은 색보다 약하게 번져 화면이 바래지 않는다', () => {
+    const [white, blue] = ambientGlow([light('w', { color: '#FFFFFF', brightness: 80 }), light('b', { color: '#2040FF', brightness: 80 })]);
+    expect(white!.alpha).toBeLessThan(blue!.alpha);
+    expect(white!.alpha).toBeLessThanOrEqual(0.4);
+  });
+
+  it('색을 모르는 조명은 전구색, 아는 조명은 그 색으로 번진다', () => {
+    const [plain, blue] = ambientGlow([light('a', { color: null }), light('b')]);
+    expect(plain!.rgb).toEqual([0xff, 0xd3, 0xa0]);
+    expect(WARM_WHITE).toBe('#FFD3A0');
+    expect(blue!.rgb).toEqual([0x33, 0x66, 0xff]);
+  });
+
+  it('너무 많으면 밝은 조명부터 정해진 수만 빛나고, 자리는 겹치지 않는다', () => {
+    const many = Array.from({ length: MAX_GLOWS + 3 }, (_, i) => light(`l${i}`, { brightness: i * 10 }));
+    const spots = ambientGlow(many);
+    expect(spots.filter((s) => s.alpha > 0)).toHaveLength(MAX_GLOWS);
+    expect(spots[0]!.alpha).toBe(0); // 가장 어두운 조명이 빠진다
+    expect(new Set(spots.map((s) => `${s.x},${s.y}`)).size).toBe(spots.length);
+  });
 });

@@ -1,5 +1,5 @@
 /** 여러 화면이 함께 쓰는 작은 부품과 화면 컨텍스트 */
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   BookOpen,
   Briefcase,
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { reasonLabel, statusLabel, type App, type AppState, type MessageKey, type PresetIconName } from '@orvenic/core';
 import type { ItemStatus, Locale, Reason } from '@orvenic/protocol';
-import { iconStroke, statusTone, type Tone } from '@orvenic/ui-tokens';
+import { ambientGlow, iconStroke, statusTone, type Tone } from '@orvenic/ui-tokens';
 import type { Backend, PhoneInfo } from './backend';
 
 export interface Ui {
@@ -65,6 +65,38 @@ const PRESET_ICON: Record<PresetIconName, LucideIcon> = {
 export function PresetIcon({ name, size = 15 }: { name: string; size?: number }) {
   // 더 새 버전의 폰 앱이 모르는 아이콘 이름을 보낼 수 있다 → 기본 모양으로 그린다.
   return <Icon of={(PRESET_ICON as Record<string, LucideIcon | undefined>)[name] ?? LayoutGrid} size={size} />;
+}
+
+/**
+ * 켜진 조명의 색과 밝기대로 화면 뒤에 빛이 번진다. 조명을 끄면 같은 자리에서 서서히 사라진다.
+ * 위치·세기 계산은 모바일과 같은 함수(ambientGlow)를 쓴다.
+ */
+export function Ambient() {
+  const { state } = useUi();
+  const spots = ambientGlow(
+    state.data.lights.map((light) => {
+      const s = state.lightStates[light.id];
+      return { id: light.id, color: light.caps.color ? (s?.color ?? null) : null, brightness: s?.brightness ?? 0, on: Boolean(s?.on), reachable: Boolean(s?.reachable) };
+    }),
+  );
+  return (
+    <div className="ambient" aria-hidden>
+      {spots.map((spot, index) => (
+        <i
+          key={spot.id}
+          style={
+            {
+              '--x': `${spot.x * 100}%`,
+              '--y': `${spot.y * 100}%`,
+              '--r': spot.radius,
+              '--i': index,
+              '--glow': `rgb(${spot.rgb.join(' ')} / ${spot.alpha})`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
 }
 
 /** 상태는 색 배지가 아니라 작은 점 + 글자로 보여 준다. */
@@ -132,6 +164,7 @@ export function Btn({
   primary,
   disabled,
   label,
+  pressed,
   onClick,
   type = 'button',
 }: {
@@ -140,12 +173,14 @@ export function Btn({
   disabled?: boolean;
   /** 글자 없이 아이콘만 있는 버튼의 이름 */
   label?: string;
+  /** 켜고 끄는 버튼의 현재 상태 */
+  pressed?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit';
 }) {
   const { os } = useUi();
   return (
-    <button type={type} className={`${os === 'windows' ? 'win-btn' : 'mac-btn'} ${primary ? 'primary' : ''}`} disabled={disabled} aria-label={label} title={label} onClick={onClick}>
+    <button type={type} className={`${os === 'windows' ? 'win-btn' : 'mac-btn'} ${primary ? 'primary' : ''}`} disabled={disabled} aria-label={label} aria-pressed={pressed} title={label} onClick={onClick}>
       {children}
     </button>
   );

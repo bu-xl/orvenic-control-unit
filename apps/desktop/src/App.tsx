@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { House, Lightbulb, QrCode, Settings, SlidersHorizontal, Volume2, type LucideIcon } from 'lucide-react';
 import { reasonLabel, t, type App, type MessageKey } from '@orvenic/core';
 import type { Backend, PhoneInfo } from './backend';
-import { Btn, formatValue, Icon, UiContext, useUi, type Ui } from './ui';
-import { Connect, Dashboard, Flyout, Lights, PhoneStatus, SettingsView, ThisPc } from './views';
+import { Ambient, Btn, formatValue, Icon, UiContext, useUi, type Ui } from './ui';
+import { Connect, Dashboard, Flyout, Lights, SettingsView, ThisPc } from './views';
 
 const TABS: readonly { id: string; label: MessageKey; icon: LucideIcon; view: ComponentType }[] = [
   { id: 'home', label: 'tab.home', icon: House, view: Dashboard },
@@ -46,11 +46,13 @@ function MainWindow({ chrome }: { chrome: boolean }) {
       <View />
     </>
   );
-  const note = <div className="rail-note">{tr('desktop.background')}</div>;
+  // 미리보기에서는 바탕 화면 전체에 빛이 번진다(창 밖까지). 실제 앱에서는 창 안에서 번진다.
+  const glow = chrome ? null : <Ambient />;
 
   if (os === 'windows') {
     return (
       <section className="win-window" aria-label="ORVENIC Control Unit">
+        {glow}
         {chrome && (
           <div className="win-titlebar">
             <div className="win-title-left">
@@ -67,15 +69,17 @@ function MainWindow({ chrome }: { chrome: boolean }) {
         <div className="win-shell-body">
           <nav className="win-nav-rail" aria-label="ORVENIC Control Unit">
             {nav}
-            {note}
           </nav>
-          <main className="win-main-pane os-scroll">{content}</main>
+          <main className="win-main-pane os-scroll">
+            <div className="page">{content}</div>
+          </main>
         </div>
       </section>
     );
   }
   return (
     <section className="mac-window" aria-label="ORVENIC Control Unit">
+      {glow}
       <nav className="mac-sidebar" aria-label="ORVENIC Control Unit">
         {chrome ? (
           <div className="mac-traffic-lights" aria-hidden>
@@ -87,16 +91,15 @@ function MainWindow({ chrome }: { chrome: boolean }) {
           // 실제 창에서는 이 자리에 OS의 신호등 버튼이 겹쳐 그려진다. 잡고 끌 수 있는 빈 영역.
           <div className="mac-titlebar-space" data-tauri-drag-region />
         )}
-        <div className="mac-side-group">CONTROL UNIT</div>
         {nav}
-        {note}
       </nav>
       <div className="mac-main">
         <div className="mac-toolbar" data-tauri-drag-region>
           <strong>{backend.device.name}</strong>
-          <PhoneStatus />
         </div>
-        <main className="mac-content os-scroll">{content}</main>
+        <main className="mac-content os-scroll">
+          <div className="page">{content}</div>
+        </main>
       </div>
     </section>
   );
@@ -105,13 +108,16 @@ function MainWindow({ chrome }: { chrome: boolean }) {
 /** 브라우저 미리보기: 바탕 화면 위에 메인 창과 플라이아웃을 나란히 둔다. */
 function Preview() {
   const { os, tr } = useUi();
-  const other = os === 'windows' ? 'macos' : 'windows';
   const bar = (
     <div className="preview-bar">
-      <span className="meta-tag">
-        {tr('demo.label')} · {os === 'windows' ? 'Windows 11' : 'macOS'}
-      </span>
-      <a href={`?platform=${other}`}>{other === 'windows' ? 'Windows 11' : 'macOS'} →</a>
+      <span className="meta-tag">{tr('demo.label')}</span>
+      <nav className="segment" aria-label="OS">
+        {(['windows', 'macos'] as const).map((id) => (
+          <a key={id} href={`?platform=${id}`} aria-current={id === os ? 'page' : undefined}>
+            {id === 'windows' ? 'Windows 11' : 'macOS'}
+          </a>
+        ))}
+      </nav>
     </div>
   );
   if (os === 'windows') {
@@ -119,6 +125,7 @@ function Preview() {
       <div className="preview">
         {bar}
         <div className="win-desktop-stage">
+          <Ambient />
           <div className="win-workspace">
             <MainWindow chrome />
             <aside className="win-tray-flyout" aria-label={tr('desktop.favorites')}>
@@ -146,6 +153,7 @@ function Preview() {
     <div className="preview">
       {bar}
       <div className="mac-desktop-stage">
+        <Ambient />
         <div className="mac-menubar" aria-hidden>
           <div className="mac-menubar-left">
             <span className="mac-menubar-item bold">Control Unit</span>
@@ -276,6 +284,7 @@ export function Root({ store, backend }: { store: App; backend: Backend }) {
     <UiContext.Provider value={ui}>
       {backend.view === 'flyout' ? (
         <div className={ui.os === 'windows' ? 'win-tray-flyout' : 'mac-popover'}>
+          <Ambient />
           <Flyout />
         </div>
       ) : backend.view === 'main' ? (

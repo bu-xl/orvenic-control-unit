@@ -1,6 +1,6 @@
 /** 메인 창의 다섯 화면과 트레이 플라이아웃 */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppWindow, ExternalLink, Globe, Headphones, Plus, QrCode, RefreshCw, Smartphone, Speaker, Trash2, Tv, Undo2, Volume2, type LucideIcon } from 'lucide-react';
+import { AppWindow, ExternalLink, Globe, Headphones, Plus, QrCode, RefreshCw, Smartphone, Speaker, Trash2, Tv, Undo2, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 import { encode } from 'uqr';
 import { actionLabel, DEMO, effectiveTier, groupSummary, HueError, isRetryable, NO_ENTITLEMENT, timeLabel, type AppState, type DemoWorld, type MessageKey } from '@orvenic/core';
 import type { AllowedApp, AudioOutput, Bridge, Light, Locale, Preset, Run, Tier } from '@orvenic/protocol';
@@ -30,35 +30,55 @@ export function PhoneStatus() {
 // ── 대시보드 ────────────────────────────────────────────────────────────
 
 function PresetCard({ preset, compact }: { preset: Preset; compact?: boolean }) {
-  const { app, state, tr, os, locale } = useUi();
+  const { app, state, tr } = useUi();
   const running = state.runningPresetIds.includes(preset.id);
   const last = state.data.runs.find((r) => r.presetId === preset.id);
+  const status = running ? <Status tone="info">{tr('status.running')}</Status> : last ? <ItemStatusLabel status={last.status} /> : null;
   return (
-    <button type="button" className={`${os === 'windows' ? 'win-card' : 'mac-card'} preset-card`} aria-busy={running} onClick={() => void app.runPreset(preset.id)}>
-      <span className="preset-name">
-        <PresetIcon name={preset.icon} /> {preset.name}
+    <button type="button" className={`preset-pad ${compact ? 'compact' : ''}`} aria-busy={running} onClick={() => void app.runPreset(preset.id)}>
+      <span className="pad-icon">
+        <PresetIcon name={preset.icon} size={compact ? 15 : 18} />
       </span>
-      {running ? <Status tone="info">{tr('status.running')}</Status> : last ? <ItemStatusLabel status={last.status} /> : null}
-      {!compact && last && (
-        <span className="preset-sub">
-          {tr('home.lastRun')} {timeLabel(locale, last.startedAt)}
-        </span>
-      )}
+      <span className="pad-name">{preset.name}</span>
+      {/* 큰 키는 상태 줄 자리를 비워 두어 키 높이가 바뀌지 않게 한다. 작은 키는 상태가 있을 때만 줄을 만든다. */}
+      {(status || !compact) && <span className="pad-status">{status}</span>}
     </button>
   );
 }
 
+const HEX = /\s*·?\s*(#[0-9A-F]{6})/i;
+
+function RunItemTitle({ actionType, detail }: { actionType: string; detail: string }) {
+  const { locale, tr } = useUi();
+  const color = HEX.exec(detail)?.[1];
+  const rest = color ? detail.replace(HEX, '').trim() : detail;
+  return (
+    <>
+      {color && <span className="swatch" style={{ background: color }} aria-hidden />}
+      {actionLabel(locale, actionType, rest || tr('lights.color'))}
+    </>
+  );
+}
+
 export function RunCard({ run, compact }: { run: Run; compact?: boolean }) {
-  const { app, tr, locale } = useUi();
+  const { app, tr, locale, localId } = useUi();
   const busy = run.status === 'running';
   // 플라이아웃은 좁다. 잘 끝난 동작은 접고 확인이 필요한 것만 보여 준다.
   const items = compact ? run.items.filter((i) => i.status !== 'done') : run.items;
   return (
-    <Card title={`${tr('home.lastRun')} · ${run.presetName}`} aside={<ItemStatusLabel status={run.status} />}>
+    <Card
+      title={
+        <>
+          {run.presetName} <span className="meta-tag">{timeLabel(locale, run.startedAt)}</span>
+        </>
+      }
+      aside={<ItemStatusLabel status={run.status} />}
+    >
       {items.map((item) => (
         <div className="exec-step-row" key={item.key}>
           <span>
-            {actionLabel(locale, item.actionType, item.detail)} <span className="meta-tag">{item.targetName}</span>
+            <RunItemTitle actionType={item.actionType} detail={item.detail} />
+            {!(item.targetKind === 'computer' && item.targetId === localId) && <span className="meta-tag"> {item.targetName}</span>}
             <ReasonLine reason={item.reason} />
             {item.notes.map((note) => (
               <ReasonLine key={note} reason={note} />
@@ -101,7 +121,6 @@ export function Dashboard() {
         </div>
       )}
       {run && <RunCard run={run} />}
-      <p className="hint">{tr('desktop.phoneOnly')}</p>
     </>
   );
 }
@@ -386,7 +405,6 @@ export function Lights() {
           ))}
         </Card>
       )}
-      <p className="hint">{tr('desktop.phoneOnly')}</p>
     </>
   );
 }
@@ -663,7 +681,7 @@ export function SettingsView() {
         <div className="control-row">
           <span>{tr('desktop.deviceName')}</span>
           <span>
-            {backend.device.name} <span className="meta-tag mono">{backend.device.id.slice(0, 8)}</span>
+            {backend.device.name}
           </span>
         </div>
         <div className="control-row">
@@ -697,9 +715,7 @@ export function Flyout() {
   return (
     <>
       <div className="card-head">
-        <strong className="row-title">
-          <span className={`status-dot ${offline ? 'err' : 'ok'}`} aria-hidden /> Control Unit
-        </strong>
+        <strong className="row-title">{backend.device.name}</strong>
         <PhoneStatus />
       </div>
 
@@ -713,8 +729,10 @@ export function Flyout() {
             <span className="mono">{pc.muted ? tr('computers.mute') : `${pc.volume}%`}</span>
           </div>
           <div className="control-row">
-            <Slider value={pc.volume} label={tr('computers.volume')} disabled={offline} onCommit={(v) => app.setVolume(localId, v)} />
-            <Switch on={pc.muted} label={tr('computers.mute')} disabled={offline} onToggle={() => void app.setMuted(localId, !pc.muted)} />
+            <Btn label={tr('computers.mute')} pressed={pc.muted} disabled={offline} onClick={() => void app.setMuted(localId, !pc.muted)}>
+              <Icon of={pc.muted ? VolumeX : Volume2} size={15} />
+            </Btn>
+            <Slider value={pc.volume} label={tr('computers.volume')} disabled={offline || pc.muted} onCommit={(v) => app.setVolume(localId, v)} />
           </div>
         </div>
       )}
@@ -723,7 +741,7 @@ export function Flyout() {
       {favorites.length === 0 ? (
         <p className="empty">{tr('desktop.noFavorites')}</p>
       ) : (
-        <div className="preset-grid">
+        <div className="preset-grid compact">
           {favorites.map((p) => (
             <PresetCard key={p.id} preset={p} compact />
           ))}

@@ -1,5 +1,19 @@
 /* 앱 전용 규칙. 색·유리 질감·창 모양은 design.css(디자인 원본)를 그대로 쓴다. */
 
+/* 한국어는 어절 단위로 줄을 바꾼다(‘받아\n요’처럼 글자 중간에서 끊기지 않게). */
+html { word-break: keep-all; overflow-wrap: break-word; }
+
+/*
+ * 상태 색: design.css 원본보다 색 수를 줄인 값(@orvenic/ui-tokens의 tone과 같다).
+ * 형광 번짐을 없애고, 진행 중은 회색으로 둔다. 화면의 색은 앰버·경고·오류와 조명 빛뿐이다.
+ */
+.status-inline::before, .status-dot { box-shadow: none !important; }
+.status-inline.ok::before, .status-dot.ok { background: #5fc79a; }
+.status-inline.warn::before, .status-dot.warn { background: #f2b544; }
+.status-inline.err::before, .status-dot.err { background: #ee7b6e; }
+.status-inline.info::before, .status-dot.info { background: #c9d1de; }
+.status-inline.muted::before, .status-dot.muted { background: #7d8696; }
+
 *:focus-visible {
   outline: 2px solid var(--brand-accent-bright, #fbbf24);
   outline-offset: 2px;
@@ -63,6 +77,58 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .preview .win-desktop-stage, .preview .mac-desktop-stage { display: flex; flex-direction: column; }
 .preview .win-tray-flyout { align-self: flex-start; }
 
+/* 바탕 화면은 무채색 흑연색. 색은 아래 조명 빛이 만든다. */
+.preview .win-desktop-stage,
+.preview .mac-desktop-stage { position: relative; isolation: isolate; background: #15171c; }
+.preview .win-desktop-stage > :not(.ambient),
+.preview .mac-desktop-stage > :not(.ambient) { position: relative; z-index: 1; }
+.preview-bar .segment a { padding: 5px 11px; font-size: 12px; color: inherit; text-decoration: none; opacity: 0.7; }
+.preview-bar .segment a[aria-current='page'] { background: rgba(255, 255, 255, 0.14); opacity: 1; font-weight: 600; }
+
+/* ── 조명 빛 번짐 ── */
+@property --glow {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0 0 0 / 0);
+}
+.ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  container-type: size;
+  border-radius: inherit;
+}
+.ambient i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--r) * 200vmax);
+  width: calc(var(--r) * 200cqmax);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  /* 가운데가 진하고 가장자리로 갈수록 부드럽게 사라지는 빛. 두 단계로 꺾어 경계선이 생기지 않게 한다. */
+  background: radial-gradient(closest-side, var(--glow), color-mix(in srgb, var(--glow) 42%, transparent) 46%, transparent);
+  mix-blend-mode: screen;
+  transition: --glow 1.1s cubic-bezier(0.22, 1, 0.36, 1), width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 켜진 빛은 아주 천천히 숨쉬듯 번진다. 조명마다 박자가 어긋나게 시작점을 다르게 둔다. */
+  .ambient i { animation: glow-breathe 12s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -2.7s); }
+}
+@keyframes glow-breathe {
+  from { scale: 1; }
+  to { scale: 1.07; }
+}
+/* 실제 창: 빛 레이어 위에 내용을 올린다. */
+.win-window, .mac-window, .win-tray-flyout, .mac-popover { position: relative; isolation: isolate; }
+.win-window > :not(.ambient),
+.mac-window > :not(.ambient),
+html[data-view='flyout'] .win-tray-flyout > :not(.ambient),
+html[data-view='flyout'] .mac-popover > :not(.ambient) { position: relative; z-index: 1; }
+
 .brand-mark { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 1.5px; padding: 3px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
 .brand-mark i { width: 4px; height: 4px; border-radius: 1px; background: rgba(255, 255, 255, 0.5); }
 .brand-mark i.lit { background: var(--brand-accent, #f59e0b); }
@@ -76,21 +142,53 @@ input, textarea { user-select: text; -webkit-user-select: text; }
 .mono { font-family: var(--font-mono); font-size: 11px; }
 .reason-line { font-size: 11px; opacity: 0.66; margin-top: 2px; }
 .form-error { font-size: 11.5px; color: #fecaca; margin: 8px 0; }
-.rail-note { margin-top: auto; padding: 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); font-size: 10.5px; line-height: 1.45; opacity: 0.7; }
+/* 넓은 창에서 슬라이더·목록이 끝없이 늘어나지 않도록 읽기 좋은 폭에서 멈춘다. */
+.page { max-width: 720px; }
 
-.preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
-.preset-card { margin: 0; text-align: left; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; }
-.preset-card[aria-busy='true'] { border-color: rgba(56, 189, 248, 0.45); }
-.preset-name { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; min-width: 0; }
-.preset-sub { flex-basis: 100%; font-size: 11px; opacity: 0.6; }
+/*
+ * 프리셋 = 손가락으로 누르는 키. 칸 폭이 정해져 있어 하나만 있어도 늘어나지 않고,
+ * 위쪽 1px 밝은 테두리와 누를 때 살짝 들어가는 움직임으로 물리 버튼처럼 보이게 한다.
+ */
+/* 칸 폭 상한(176px)이 있어 프리셋이 하나뿐이어도 키가 커지지 않는다. */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 176px)); gap: 10px; margin-bottom: 16px; }
+.preset-grid.compact { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 7px; margin-bottom: 8px; }
+.preset-pad {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: start;
+  gap: 8px;
+  aspect-ratio: 4 / 3;
+  padding: 12px;
+  text-align: left;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 22px rgba(4, 6, 10, 0.28);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, border-color 140ms ease;
+}
+.preset-pad:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05)); }
+.preset-pad:active { transform: translateY(1px) scale(0.985); }
+.preset-pad[aria-busy='true'] { border-color: rgba(245, 158, 11, 0.55); }
+.pad-icon {
+  width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.07); color: var(--brand-accent-bright, #ffbe42);
+}
+.pad-name { align-self: end; font-size: 13.5px; font-weight: 650; line-height: 1.3; }
+.pad-status { min-height: 15px; }
+.preset-pad.compact { aspect-ratio: auto; grid-template-rows: none; grid-template-columns: auto 1fr; align-items: center; padding: 8px 10px; gap: 2px 9px; border-radius: 10px; }
+.preset-pad.compact .pad-icon { width: 28px; height: 28px; border-radius: 8px; grid-row: span 2; }
+.preset-pad.compact .pad-name { align-self: auto; font-size: 12.5px; }
 
 .exec-step-row:first-of-type { border-top: 0; }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .row-title { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; min-width: 0; }
 .row-sub, .row-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.exec-step-row .swatch { display: inline-block; margin-right: 6px; vertical-align: -1px; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); flex-shrink: 0; }
 .control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 12.5px; min-height: 40px; }
-.control-row .tactile-slider { flex: 1; }
+.control-row > span:first-child:not(:only-child) { flex: 0 0 auto; min-width: 84px; }
+.control-row .tactile-slider { flex: 1; max-width: 440px; }
 
 .output-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .output-row {
@@ -130,3 +228,5 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   padding: 9px 14px; border-radius: 10px; font-size: 12.5px; max-width: calc(100vw - 32px);
   background: rgba(34, 38, 51, 0.94); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
+.win-btn[aria-pressed='true'], .mac-btn[aria-pressed='true'] { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: var(--brand-accent-bright, #ffbe42); }
+.exec-step-row .meta-tag { margin-left: 6px; }

@@ -13,7 +13,11 @@ export const brand = {
   bg: '#07090E',
 } as const;
 
-export const tone = { ok: '#34D399', warn: '#FBBF24', err: '#F87171', info: '#38BDF8', muted: '#94A3B8' } as const;
+/**
+ * 상태 색. 화면에 색을 내는 것은 앰버 액센트·오류·경고와 실제 조명 빛뿐이다.
+ * 진행 중(info)은 색 대신 밝은 회색으로 둔다. 초록·빨강도 채도를 낮춰 조명 빛과 다투지 않게 한다.
+ */
+export const tone = { ok: '#5FC79A', warn: '#F2B544', err: '#EE7B6E', info: '#C9D1DE', muted: '#7D8696' } as const;
 export type Tone = keyof typeof tone;
 
 export const statusTone: Record<ItemStatus, Tone> = {
@@ -159,3 +163,73 @@ export function findStyleViolations(source: string): StyleViolation[] {
 }
 
 const clip = (s: string) => s.replace(/\s+/g, ' ').slice(0, 140);
+
+// ── 조명 빛 번짐 ──────────────────────────────────────────────────────────
+
+export interface GlowSource {
+  id: string;
+  /** #RRGGBB. 색을 못 바꾸는 조명이거나 아직 모르면 null → 따뜻한 흰빛으로 그린다. */
+  color: string | null;
+  /** 0~100 */
+  brightness: number;
+  on: boolean;
+  reachable: boolean;
+}
+
+export interface GlowSpot {
+  id: string;
+  /** 화면 안 위치(0~1). 조명 목록 순서로 정해져서, 다른 조명을 꺼도 자리가 바뀌지 않는다. */
+  x: number;
+  y: number;
+  /** 화면의 긴 변에 대한 반지름 비율 */
+  radius: number;
+  rgb: readonly [number, number, number];
+  /** 0이면 꺼진 조명. 사라질 때도 서서히 꺼지도록 지우지 않고 0으로 둔다. */
+  alpha: number;
+}
+
+/** 2700K 전구색에 가까운 빛 */
+export const WARM_WHITE = '#FFD3A0';
+/** 방의 가장자리·모서리에 조명이 놓인 것처럼 퍼뜨린다. 가운데(내용 영역)는 비워 둔다. */
+const GLOW_ANCHORS: readonly (readonly [number, number])[] = [
+  [0.12, 0.1],
+  [0.9, 0.16],
+  [0.82, 0.94],
+  [0.16, 0.88],
+  [0.52, 0.02],
+  [0.5, 1],
+];
+/** 한 화면에 동시에 번지는 빛의 수. 넘으면 밝은 조명부터 고른다. */
+export const MAX_GLOWS = GLOW_ANCHORS.length;
+
+function rgbOf(hex: string): readonly [number, number, number] {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** 켜져 있고 닿는 조명의 색·밝기대로 배경에 번질 빛을 계산한다. */
+export function ambientGlow(sources: readonly GlowSource[]): GlowSpot[] {
+  const lit = sources
+    .filter((s) => s.on && s.reachable)
+    .sort((a, b) => b.brightness - a.brightness)
+    .slice(0, MAX_GLOWS)
+    .map((s) => s.id);
+  return sources.map((s, index) => {
+    const anchor = GLOW_ANCHORS[index % GLOW_ANCHORS.length]!;
+    // 조명이 자리 수보다 많으면 한 바퀴 돌 때마다 조금씩 안쪽으로 비켜 겹치지 않게 한다.
+    const lap = Math.floor(index / GLOW_ANCHORS.length);
+    const level = Math.min(100, Math.max(0, s.brightness)) / 100;
+    const shown = lit.includes(s.id);
+    const rgb = rgbOf(s.color ?? WARM_WHITE);
+    // 밝은 색(흰빛)은 같은 세기라도 화면을 하얗게 바래게 해 글자 대비를 떨어뜨린다 → 밝을수록 덜 번지게 한다.
+    const luminance = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+    return {
+      id: s.id,
+      x: anchor[0] + (0.5 - anchor[0]) * 0.18 * lap,
+      y: anchor[1] + (0.5 - anchor[1]) * 0.18 * lap,
+      radius: Math.round((0.38 + 0.3 * level) * 100) / 100,
+      rgb,
+      alpha: shown ? Math.round((0.24 + 0.46 * level) * (1 - 0.45 * luminance) * 100) / 100 : 0,
+    };
+  });
+}
