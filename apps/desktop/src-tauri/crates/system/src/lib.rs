@@ -97,6 +97,15 @@ pub fn open_sound_settings() -> std::io::Result<()> {
 }
 
 /// 등록 가능한 대상인지 확인하고 저장할 형태로 돌려준다.
+/// Windows의 canonicalize()는 `\\?\C:\...`(verbatim) 경로를 돌려준다. 프로세스 목록은 `C:\...`라 그대로 비교하면 어긋난다.
+fn plain_path(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else {
+        path.strip_prefix(r"\\?\").unwrap_or(path).to_owned()
+    }
+}
+
 /// 앱은 이 컴퓨터에 실제로 있는 실행 파일·앱 번들이어야 하고, 주소는 http(s)만 받는다.
 pub fn validate_target(kind: &str, target: &str) -> Result<String, &'static str> {
     match kind {
@@ -111,7 +120,7 @@ pub fn validate_target(kind: &str, target: &str) -> Result<String, &'static str>
             if !allowed.contains(&ext.as_str()) {
                 return Err("not_an_app");
             }
-            path.to_str().map(str::to_owned).ok_or("not_found")
+            path.to_str().map(plain_path).ok_or("not_found")
         }
         _ => Err("invalid_kind"),
     }
@@ -125,12 +134,14 @@ pub fn launch(target: &str) -> std::io::Result<()> {
 /// 등록 앱이 떠 있는지 프로세스 목록으로 확인한다. 바로가기(.lnk)와 주소는 확인할 수 없어 false.
 pub fn is_running(target: &str) -> bool {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
-    let target = Path::new(target);
+    // 예전에 verbatim 경로로 저장된 대상도 맞도록 비교 전에 다시 정리한다.
+    let target_plain = plain_path(target);
+    let target = Path::new(&target_plain);
     let mut system = System::new();
     system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet));
     system.processes().values().filter_map(|p| p.exe()).any(|exe| {
         if cfg!(windows) {
-            exe.to_string_lossy().eq_ignore_ascii_case(&target.to_string_lossy())
+            plain_path(&exe.to_string_lossy()).eq_ignore_ascii_case(&target_plain)
         } else {
             // macOS 앱 번들: /Applications/X.app/Contents/MacOS/x
             exe.starts_with(target)
@@ -163,6 +174,13 @@ mod tests {
         let me = std::env::current_exe().unwrap().canonicalize().unwrap();
         let target = if cfg!(windows) { me.clone() } else { me.parent().unwrap().to_path_buf() };
         assert!(is_running(target.to_str().unwrap()));
+    }
+
+    #[test]
+    fn verbatim_windows_paths_compare_as_plain_paths() {
+        assert_eq!(plain_path(r"\\?\C:\Games\Steam\steam.exe"), r"C:\Games\Steam\steam.exe");
+        assert_eq!(plain_path(r"\\?\UNC\nas\apps\x.exe"), r"\\nas\apps\x.exe");
+        assert_eq!(plain_path("/Applications/Calculator.app"), "/Applications/Calculator.app");
     }
 
     /// 실제 장치를 읽는다. 값을 바꾸지 않도록 지금 값을 그대로 다시 쓴다.
