@@ -1,0 +1,30 @@
+{
+  // 선택 모듈. 배포하지 않아도 무료·Pro 기능은 전부 동작한다.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "orvenic-cu-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "orvenic-cu",
+      // `wrangler d1 create orvenic-cu` 가 출력하는 id로 바꾼다 (docs/RELEASE_RUNBOOK.md)
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "RELAY", "class_name": "RelayRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayRoom"] }],
+  "vars": {
+    // 공개 값. 비밀 값(SESSION_SECRET, REVENUECAT_WEBHOOK_AUTH)은 `wrangler secret put` 으로 넣는다.
+    "PUBLIC_URL": "https://relay.example.com",
+    "APP_REDIRECT": "orvenic://auth",
+    "APPLE_BUNDLE_ID": "com.orvenic.controlunit",
+    "APPLE_SERVICES_ID": "com.orvenic.controlunit.signin",
+    "GOOGLE_CLIENT_ID": ""
+  }
+}
