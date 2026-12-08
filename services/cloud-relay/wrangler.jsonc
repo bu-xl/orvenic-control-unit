@@ -11,7 +11,7 @@
       "binding": "DB",
       "database_name": "orvenic-cu",
       // `wrangler d1 create orvenic-cu` 가 출력하는 id로 바꾼다 (docs/RELEASE_RUNBOOK.md)
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "657c8e40-a60d-44b6-ba4a-cb41237c4b2a",
       "migrations_dir": "migrations"
     }
   ],
@@ -21,7 +21,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayRoom"] }],
   "vars": {
     // 공개 값. 비밀 값(SESSION_SECRET, REVENUECAT_WEBHOOK_AUTH)은 `wrangler secret put` 으로 넣는다.
-    "PUBLIC_URL": "https://relay.example.com",
+    "PUBLIC_URL": "https://orvenic-cu-relay.orvenic-cloud-relay.workers.dev",
     "APP_REDIRECT": "orvenic://auth",
     "APPLE_BUNDLE_ID": "com.orvenic.deskshift",
     "APPLE_SERVICES_ID": "com.orvenic.deskshift.signin",

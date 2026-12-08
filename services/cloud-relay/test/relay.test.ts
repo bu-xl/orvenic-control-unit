@@ -137,7 +137,7 @@ describe('로그인', () => {
     expect(start.status).toBe(302);
     const authUrl = new URL(start.headers.get('location')!);
     expect(authUrl.origin).toBe('https://accounts.google.com');
-    expect(authUrl.searchParams.get('redirect_uri')).toBe('https://relay.example.com/v1/auth/google/callback');
+    expect(authUrl.searchParams.get('redirect_uri')).toBe(`${env.PUBLIC_URL}/v1/auth/google/callback`);
     const state = authUrl.searchParams.get('state')!;
     const nonce = authUrl.searchParams.get('nonce')!;
 
