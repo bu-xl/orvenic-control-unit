@@ -382,3 +382,22 @@ describe('문구', () => {
     expect(t('en', 'reason.phone_required')).toBe('Open the phone app to connect the lights');
   });
 });
+
+describe('조명 등록 → PC 전달', () => {
+  it('폰에서 조명을 등록·이름 변경·삭제하면 연결된 모든 PC에 목록을 보낸다', async () => {
+    const pushed: string[] = [];
+    const { app } = demoApp({ push: async (id) => void pushed.push(id) });
+    await app.init();
+    const pcs = app.getState().data.computers.map((c) => c.id);
+    expect(pcs.length).toBeGreaterThan(0);
+    const light: Light = { id: 'new-l', name: '침대 조명', transport: 'ble', remoteId: 'ble-new', model: 'LCA006', caps: { brightness: true, color: true } };
+    expect(app.addLight(light)).toBe('added');
+    await Promise.resolve();
+    expect(new Set(pushed)).toEqual(new Set(pcs));
+    pushed.length = 0;
+    app.renameLight('new-l', '침대 옆 조명');
+    app.removeLight('new-l');
+    await Promise.resolve();
+    expect(pushed.length).toBeGreaterThanOrEqual(pcs.length);
+  });
+});

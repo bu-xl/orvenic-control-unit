@@ -229,6 +229,8 @@ export class App {
   private setData(change: Partial<Snapshot>, save = true): void {
     this.set({ data: { ...this.state.data, ...change } });
     if (save) this.persist();
+    // 폰에서 조명·그룹·Bridge가 바뀌면 연결된 모든 PC에 보낸다. PC는 이 목록으로 같은 조명을 직접(Bridge) 또는 폰을 거쳐(BLE) 조작한다.
+    if (save && ('lights' in change || 'groups' in change || 'bridges' in change)) this.touchFavorites(this.state.data.computers.map((c) => c.id));
   }
 
   private notify(key: NoticeKey, reason?: Reason): void {
