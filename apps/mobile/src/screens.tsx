@@ -6,6 +6,7 @@ import { actionLabel, canShowAd, effectiveTier, groupSummary, isRetryable, PRESE
 import type { Action, AudioOutput, Computer, Light, Preset, Run } from '@orvenic/protocol';
 import { brand, tone } from '@orvenic/ui-tokens';
 import { Banner } from './ads';
+import { Automations } from './automations';
 import { Btn, c, Card, Icon, ItemStatusLabel, presetIcon, radius, ReasonLine, Row, Slider, Status, styles as s, Switch, useUi } from './ui';
 
 const OUTPUT_ICON: Record<AudioOutput['kind'], LucideIcon> = { speaker: Speaker, headset: Headphones, hdmi: Tv, other: Volume2 };
@@ -272,6 +273,7 @@ export function Computers() {
               </View>
             ))}
           </Card>
+          <Automations pc={pc} apps={st8.apps} />
         </>
       )}
     </>
