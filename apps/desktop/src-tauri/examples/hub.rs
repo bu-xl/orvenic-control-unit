@@ -34,7 +34,7 @@ async fn main() {
     // 목록에만 쓰고 실행하지는 않는다.
     store.app_put(&AppEntry { id: "listed-app".into(), name: "Listed App".into(), kind: "url".into(), target: "https://example.com".into() }).expect("app");
     let emit = Box::new(|event: &str, payload: serde_json::Value| println!("EVENT {}", json!({ "event": event, "payload": payload })));
-    let hub = Hub::new("e2e-desktop".into(), "E2E Desktop".into(), Identity::generate(), store, Box::new(Memory::default()), emit).expect("hub");
+    let hub = Hub::new("e2e-desktop".into(), "E2E Desktop".into(), Identity::generate(), store, Box::new(Memory::default()), std::env::temp_dir().join("ocu-e2e-webapps"), emit).expect("hub");
     let listener = hub.bind(0).await.expect("bind");
     tokio::spawn(hub.clone().serve(listener));
     println!("READY {}", json!({ "port": hub.port(), "info": hub.info() }));

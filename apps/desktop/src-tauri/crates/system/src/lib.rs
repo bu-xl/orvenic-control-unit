@@ -126,26 +126,30 @@ pub fn validate_target(kind: &str, target: &str) -> Result<String, &'static str>
     }
 }
 
-/// 등록된 대상을 연다. 대상 문자열은 데스크톱 화면에서 사용자가 고른 것만 들어온다.
-pub fn launch(target: &str) -> std::io::Result<()> {
-    open::that_detached(target)
-}
+mod launch;
+pub use launch::{forget_web, launch_registered, Launched};
 
 /// 등록 앱이 떠 있는지 프로세스 목록으로 확인한다. 바로가기(.lnk)와 주소는 확인할 수 없어 false.
 pub fn is_running(target: &str) -> bool {
+    running_pid(target).is_some()
+}
+
+fn running_pid(target: &str) -> Option<sysinfo::Pid> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
     // 예전에 verbatim 경로로 저장된 대상도 맞도록 비교 전에 다시 정리한다.
     let target_plain = plain_path(target);
     let target = Path::new(&target_plain);
     let mut system = System::new();
     system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet));
-    system.processes().values().filter_map(|p| p.exe()).any(|exe| {
-        if cfg!(windows) {
+    system.processes().iter().find_map(|(pid, p)| {
+        let exe = p.exe()?;
+        let hit = if cfg!(windows) {
             plain_path(&exe.to_string_lossy()).eq_ignore_ascii_case(&target_plain)
         } else {
             // macOS 앱 번들: /Applications/X.app/Contents/MacOS/x
             exe.starts_with(target)
-        }
+        };
+        hit.then_some(*pid)
     })
 }
 

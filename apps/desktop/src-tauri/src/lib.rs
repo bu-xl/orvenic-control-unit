@@ -182,6 +182,10 @@ async fn app_add(hub: HubState<'_>, name: String, kind: String, target: String) 
 
 #[tauri::command]
 async fn app_remove(hub: HubState<'_>, id: String) -> Cmd<()> {
+    // 등록된 id일 때만 그 웹 앱 폴더를 지운다(id로 다른 경로를 가리키지 못하게).
+    if hub.store.app(&id)?.is_some_and(|a| a.kind == "url") {
+        ocu_system::forget_web(&hub.web_root.join(&id)).map_err(|e| e.to_string())?;
+    }
     hub.store.app_remove(&id)?;
     hub.publish_state().await;
     Ok(())
@@ -367,9 +371,28 @@ fn advertise(mdns: &ServiceDaemon, hub: &Hub) {
     }
 }
 
+/// 번들 ID를 com.orvenic.controlunit.desktop → com.orvenic.deskshift로 바꾸면서 데이터 폴더도 바뀌었다.
+/// 새 폴더에 DB가 없고 예전 폴더에 있으면 복사해 온다(등록한 앱·연결한 폰·기기 id 유지). 예전 폴더는 지우지 않는다.
+fn migrate_old_identifier(dir: &std::path::Path) {
+    let new_db = dir.join("control-unit.db");
+    let old_db = dir.with_file_name("com.orvenic.controlunit.desktop").join("control-unit.db");
+    if new_db.exists() || !old_db.exists() {
+        return;
+    }
+    for suffix in ["", "-wal", "-shm"] {
+        let from = old_db.with_file_name(format!("control-unit.db{suffix}"));
+        if from.exists() {
+            if let Err(err) = std::fs::copy(&from, dir.join(format!("control-unit.db{suffix}"))) {
+                eprintln!("migrate {}: {err}", from.display());
+            }
+        }
+    }
+}
+
 fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let dir = app.path().app_data_dir()?;
     std::fs::create_dir_all(&dir)?;
+    migrate_old_identifier(&dir);
     let store = store::Store::open(&dir.join("control-unit.db"))?;
     let device_id = match store.kv_get("device.id")? {
         Some(id) => id,
@@ -382,7 +405,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let identity = load_identity(&Keychain)?;
     let handle = app.handle().clone();
     let emit: hub::Emit = Box::new(move |event, payload| drop(handle.emit(event, payload)));
-    let hub = Hub::new(device_id, ocu_system::host_name(), identity, store, Box::new(Keychain), emit)?;
+    let web_root = app.path().app_local_data_dir()?.join("webapps");
+    let hub = Hub::new(device_id, ocu_system::host_name(), identity, store, Box::new(Keychain), web_root, emit)?;
     let mdns = ServiceDaemon::new()?;
     app.manage(hub.clone());
     app.manage(Mdns(mdns.clone()));

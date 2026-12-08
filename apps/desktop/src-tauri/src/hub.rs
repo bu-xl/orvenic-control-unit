@@ -3,6 +3,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::net::IpAddr;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -121,6 +122,8 @@ pub struct Hub {
     pub store: Store,
     pub secrets: Box<dyn Secrets>,
     pub hue: Hue,
+    /// 웹 앱마다 쓰는 전용 폴더(브라우저 프로필·맥 앱 껍데기)의 부모. `<여기>/<앱 id>`
+    pub web_root: PathBuf,
     emit: Emit,
     port: AtomicU16,
     counter: AtomicU64,
@@ -137,7 +140,7 @@ pub struct Hub {
 }
 
 impl Hub {
-    pub fn new(device_id: String, device_name: String, identity: Identity, store: Store, secrets: Box<dyn Secrets>, emit: Emit) -> Result<Arc<Self>, String> {
+    pub fn new(device_id: String, device_name: String, identity: Identity, store: Store, secrets: Box<dyn Secrets>, web_root: PathBuf, emit: Emit) -> Result<Arc<Self>, String> {
         Ok(Arc::new(Self {
             device_id,
             device_name,
@@ -145,6 +148,7 @@ impl Hub {
             store,
             secrets,
             hue: Hue::new()?,
+            web_root,
             emit,
             port: AtomicU16::new(0),
             counter: AtomicU64::new(1),
@@ -398,8 +402,12 @@ impl Hub {
             Call::AppLaunch { app_id } => {
                 // 등록된 id가 아니면 실행하지 않는다. 경로는 저장소에서만 나온다.
                 let app = self.store.app(&app_id).map_err(internal)?.ok_or_else(|| RpcError::new("not_allowed", "app is not registered on this computer"))?;
+                let home = self.web_root.join(&app.id);
                 let verified = blocking(move || {
-                    ocu_system::launch(&app.target).map_err(internal)?;
+                    // 이미 떠 있으면 새로 띄우지 않고 앞으로 가져온다(중복 실행 방지).
+                    if ocu_system::launch_registered(&app.kind, &app.target, &home).map_err(internal)? == ocu_system::Launched::Focused {
+                        return Ok(true);
+                    }
                     if app.kind != "app" {
                         return Ok(false);
                     }
