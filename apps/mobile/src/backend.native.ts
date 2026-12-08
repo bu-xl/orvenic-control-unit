@@ -5,7 +5,7 @@
  * - 저장: SQLite(kv), 비밀키·세션 토큰: SecureStore(키체인/키스토어).
  * - 결제: RevenueCat, 로그인: Apple(iOS 기본 시트) / Google·Android의 Apple(인앱 브라우저 → 릴레이 서버).
  */
-import { PermissionsAndroid, Platform } from 'react-native';
+import { AppState, PermissionsAndroid, Platform } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
@@ -337,11 +337,26 @@ export async function createBackend(locale: Locale): Promise<MobileBackend> {
     return connecting;
   };
 
+  /** 캐시된 연결을 버린다. 폰이 잠기면 iOS가 소켓을 끊는데 onClose가 오지 않을 때가 있어, 죽은 연결을 계속 쓰던 것이 '다시 연결 안 됨'의 원인이었다. */
+  const drop = (computerId: string) => {
+    const peer = peers.get(computerId);
+    peers.delete(computerId);
+    void peer?.then((p) => p.close(), () => undefined);
+  };
+
   const call = async <T>(computerId: string, run: (peer: Peer) => Promise<T>): Promise<T> => {
     try {
       return await run(await peerFor(computerId));
-    } catch (err) {
-      throw portError(err);
+    } catch (first) {
+      // 끊겼거나 응답이 없으면 연결을 새로 열어 한 번만 다시 보낸다(요청마다 op가 있어 PC가 중복 실행하지 않는다).
+      const code = first instanceof RpcError ? first.code : 'disconnected';
+      if (code !== 'disconnected' && code !== 'timeout') throw portError(first);
+      drop(computerId);
+      try {
+        return await run(await peerFor(computerId));
+      } catch (err) {
+        throw portError(err);
+      }
     }
   };
 
@@ -381,7 +396,13 @@ export async function createBackend(locale: Locale): Promise<MobileBackend> {
     pushFavorites: (computerId, bundle) => call(computerId, (p) => p.call('favorites.put', bundle)).then(() => undefined),
     attach: (app) => {
       store = app;
+      // 화면으로 돌아오면 이전 연결을 모두 버리고 새로 붙는다. 백그라운드로 가면 깔끔하게 끊는다(어차피 iOS가 멈춘다).
+      const sub = AppState.addEventListener('change', (next) => {
+        if (next === 'background' || next === 'active') for (const id of [...peers.keys()]) drop(id);
+        if (next === 'active') void app.refreshAll();
+      });
       return () => {
+        sub.remove();
         store = null;
         for (const peer of peers.values()) void peer.then((p) => p.close(), () => undefined);
         peers.clear();
