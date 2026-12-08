@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::net::IpAddr;
-use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -131,6 +131,8 @@ pub struct Hub {
     recent: Mutex<Recent>,
     last_state: Mutex<Option<Value>>,
     relay: Mutex<Option<JoinHandle<()>>>,
+    /// 릴레이에 붙어 있는가. 화면이 처음 열릴 때 `info()`로 읽는다.
+    relay_up: AtomicBool,
 }
 
 impl Hub {
@@ -151,6 +153,7 @@ impl Hub {
             recent: Mutex::new(Recent::default()),
             last_state: Mutex::new(None),
             relay: Mutex::new(None),
+            relay_up: AtomicBool::new(false),
         }))
     }
 
@@ -167,7 +170,7 @@ impl Hub {
     }
 
     pub fn info(&self) -> Value {
-        json!({ "id": self.device_id, "name": self.device_name, "platform": Self::platform(), "pubkey": self.identity.public_hex(), "port": self.port(), "ips": local_ips() })
+        json!({ "id": self.device_id, "name": self.device_name, "platform": Self::platform(), "pubkey": self.identity.public_hex(), "port": self.port(), "ips": local_ips(), "relay": self.relay_up.load(Ordering::Relaxed) })
     }
 
     // ── 페어링 ───────────────────────────────────────────────────────────
@@ -547,6 +550,7 @@ impl Hub {
             loop {
                 let started = Instant::now();
                 let reason = hub.relay_session(&url, &token).await;
+                hub.relay_up.store(false, Ordering::Relaxed);
                 (hub.emit)("relay", json!({ "connected": false, "reason": reason }));
                 if started.elapsed() > Duration::from_secs(60) {
                     wait = Duration::from_secs(5);
@@ -562,6 +566,8 @@ impl Hub {
         if let Some(task) = lock(&self.relay).take() {
             task.abort();
         }
+        self.relay_up.store(false, Ordering::Relaxed);
+        (self.emit)("relay", json!({ "connected": false, "reason": "stopped" }));
         self.secrets.delete("relay")
     }
 
@@ -577,6 +583,7 @@ impl Hub {
         let Ok((socket, _)) = tokio_tungstenite::connect_async(request).await else {
             return "unreachable";
         };
+        self.relay_up.store(true, Ordering::Relaxed);
         (self.emit)("relay", json!({ "connected": true }));
         let (mut sink, mut source) = socket.split();
         let (queue, mut outgoing) = mpsc::unbounded_channel::<String>();

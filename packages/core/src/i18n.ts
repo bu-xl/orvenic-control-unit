@@ -299,6 +299,13 @@ const ko = {
   'desktop.bridgeLink': '이 컴퓨터에서 승인',
   'desktop.bridgeLinked': '승인됨',
   'desktop.deviceName': '컴퓨터 이름',
+  'desktop.noNetwork': '네트워크에 연결돼 있지 않아 QR을 만들 수 없어요. Wi-Fi와 방화벽을 확인해 주세요',
+  'desktop.appError.invalid_name': '이름을 1~60자로 입력해 주세요',
+  'desktop.appError.invalid_url': 'http:// 또는 https:// 주소만 등록할 수 있어요',
+  'desktop.appError.not_found': '파일을 찾지 못했어요',
+  'desktop.appError.not_an_app': '실행할 수 있는 앱이 아니에요',
+  'desktop.background': '창을 닫아도 폰의 요청을 계속 받아요',
+  'desktop.phoneOnly': '프리셋과 조명은 폰 앱에서 추가하고 편집해요',
 } as const;
 
 export type MessageKey = keyof typeof ko;
@@ -602,6 +609,13 @@ const en: Record<MessageKey, string> = {
   'desktop.bridgeLink': 'Approve on this computer',
   'desktop.bridgeLinked': 'Approved',
   'desktop.deviceName': 'Computer name',
+  'desktop.noNetwork': 'Can’t create a QR without a network. Check Wi-Fi and the firewall',
+  'desktop.appError.invalid_name': 'Enter a name of 1–60 characters',
+  'desktop.appError.invalid_url': 'Only http:// or https:// addresses can be added',
+  'desktop.appError.not_found': 'Couldn’t find that file',
+  'desktop.appError.not_an_app': 'That isn’t an app that can be opened',
+  'desktop.background': 'Keeps listening for the phone after the window closes',
+  'desktop.phoneOnly': 'Add and edit presets and lights in the phone app',
 };
 
 const DICT: Record<Locale, Record<MessageKey, string>> = { ko, en };

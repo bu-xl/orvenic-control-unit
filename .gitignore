@@ -29,3 +29,6 @@ apps/desktop/src-tauri/gen
 
 # Rust
 target/
+
+# 브라우저 확인 도구의 임시 산출물
+.playwright-mcp/

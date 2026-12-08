@@ -58,6 +58,10 @@ export interface Notice {
   at: number;
 }
 
+/** 프리셋 아이콘으로 고를 수 있는 이름(lucide). 폰 편집 화면과 데스크톱 표시가 같은 목록을 쓴다. */
+export const PRESET_ICONS = ['gamepad-2', 'briefcase', 'moon', 'film', 'music', 'headphones', 'mic', 'sun', 'coffee', 'book-open', 'monitor', 'zap'] as const;
+export type PresetIconName = (typeof PRESET_ICONS)[number];
+
 export interface PresetDraft {
   /** null = 새 프리셋 */
   id: string | null;

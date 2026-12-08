@@ -1,0 +1,929 @@
+/* design/styles 의 토큰·데스크톱 규칙을 그대로 가져온 것. 고칠 때는 design/ 쪽과 함께 고친다. (웹폰트 @import 제외: 앱은 오프라인에서 시스템 글꼴로 대체) */
+/* ==========================================================================
+   ORVENIC Control Unit — Liquid Glass & Native Blur Design Tokens (v0.2)
+   NOTE: Web approximation of Apple Liquid Glass, One UI / M3 Frosted Blur,
+   Windows 11 Fluent 2 Acrylic/Mica, and macOS Vibrancy using layered
+   backdrop-filter, specular rim highlights, and solid fallbacks.
+   ========================================================================== */
+
+
+:root {
+  /* Core Brand Accent — Warm Amber / Hardware Signal Glow */
+  --brand-accent: #F59E0B;
+  --brand-accent-bright: #FFBE42;
+  --brand-accent-deep: #D97706;
+  --brand-accent-soft: rgba(245, 158, 11, 0.18);
+  --brand-accent-border: rgba(255, 190, 66, 0.42);
+
+  /* Semantic Status Tokens (Color + Text redundancy for accessibility) */
+  --status-ok: #34D399;
+  --status-ok-soft: rgba(52, 211, 153, 0.16);
+  --status-warn: #FBBF24;
+  --status-warn-soft: rgba(251, 191, 36, 0.18);
+  --status-err: #F87171;
+  --status-err-soft: rgba(248, 113, 113, 0.18);
+  --status-info: #38BDF8;
+  --status-info-soft: rgba(56, 189, 248, 0.16);
+  --status-muted: #94A3B8;
+  --status-muted-soft: rgba(148, 163, 184, 0.16);
+
+  /* Studio Backdrop */
+  --studio-bg: #07090E;
+  --studio-surface: rgba(18, 22, 32, 0.72);
+  --studio-surface-2: rgba(28, 34, 48, 0.68);
+  --studio-border: rgba(255, 255, 255, 0.11);
+  --studio-border-strong: rgba(255, 255, 255, 0.22);
+  --studio-text: #F8FAFC;
+  --studio-text-2: rgba(226, 232, 240, 0.72);
+  --studio-text-3: rgba(148, 163, 184, 0.62);
+
+  /* Typography */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-ios: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --font-android: 'Pretendard Variable', 'Roboto', 'Noto Sans KR', sans-serif;
+  --font-windows: 'Segoe UI Variable', 'Segoe UI', 'Pretendard Variable', 'Malgun Gothic', sans-serif;
+  --font-macos: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Spring Motion Curves */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Specular Rim & Liquid Glass Refraction Shadows */
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --glass-rim-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+
+  /* ========================================================================
+     Platform 1: iPhone (iOS Liquid Glass Approximation)
+     High specular edge refraction + crystal translucent layers + floating pill bar
+     ======================================================================== */
+  --ios-glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.10) 100%);
+  --ios-glass-elevated: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --ios-glass-border: rgba(255, 255, 255, 0.24);
+  --ios-text: #FFFFFF;
+  --ios-text-2: rgba(248, 250, 252, 0.76);
+  --ios-text-3: rgba(226, 232, 240, 0.52);
+  --ios-radius-card: 24px;
+  --ios-radius-pad: 26px;
+
+  /* ========================================================================
+     Platform 2: Galaxy (Android One UI 8 + Material 3 Translucent Glass)
+     Soft milky tinted blur + deep slate-amber tonal harmony + floating capsule nav
+     ======================================================================== */
+  --m3-glass-card: linear-gradient(160deg, rgba(218, 230, 255, 0.13) 0%, rgba(16, 20, 32, 0.42) 100%);
+  --m3-glass-high: linear-gradient(160deg, rgba(235, 242, 255, 0.19) 0%, rgba(28, 34, 52, 0.52) 100%);
+  --m3-outline: rgba(214, 226, 255, 0.20);
+  --m3-outline-variant: rgba(214, 226, 255, 0.12);
+  --m3-primary: #FFC45A;
+  --m3-on-primary: #271500;
+  --m3-primary-container: rgba(245, 158, 11, 0.26);
+  --m3-on-primary-container: #FFE4B3;
+  --m3-text: #F4F7FF;
+  --m3-text-2: rgba(216, 225, 244, 0.74);
+  --m3-radius-card: 26px;
+  --m3-radius-pad: 28px;
+
+  /* ========================================================================
+     Platform 3: Windows 11 (Fluent Design 2 — Acrylic & Mica Alt Glass)
+     Crisp 1px top specular bevel + translucent Acrylic flyout + soft Mica window
+     ======================================================================== */
+  --win-mica: rgba(24, 29, 40, 0.62);
+  --win-layer: rgba(20, 24, 34, 0.52);
+  --win-card: rgba(255, 255, 255, 0.085);
+  --win-card-hover: rgba(255, 255, 255, 0.13);
+  --win-stroke: rgba(255, 255, 255, 0.13);
+  --win-stroke-top: rgba(255, 255, 255, 0.26);
+  --win-accent: #F59E0B;
+  --win-accent-text: #181002;
+  --win-text: #FFFFFF;
+  --win-text-2: rgba(240, 244, 255, 0.76);
+  --win-text-3: rgba(200, 210, 232, 0.54);
+  --win-radius-win: 12px;
+  --win-radius-card: 10px;
+  --win-radius-ctrl: 6px;
+
+  /* ========================================================================
+     Platform 4: MacBook (macOS Liquid Glass & Vibrancy)
+     Ultra-luminous frosted sidebar + floating refracted Menu Bar Popover
+     ======================================================================== */
+  --mac-window: rgba(22, 26, 36, 0.58);
+  --mac-sidebar: rgba(255, 255, 255, 0.08);
+  --mac-popover: linear-gradient(160deg, rgba(42, 48, 66, 0.68), rgba(20, 24, 34, 0.74));
+  --mac-card: rgba(255, 255, 255, 0.09);
+  --mac-card-hover: rgba(255, 255, 255, 0.14);
+  --mac-border: rgba(255, 255, 255, 0.18);
+  --mac-text: rgba(255, 255, 255, 0.96);
+  --mac-text-2: rgba(236, 241, 252, 0.72);
+  --mac-text-3: rgba(200, 210, 230, 0.50);
+  --mac-radius-win: 18px;
+  --mac-radius-popover: 18px;
+  --mac-radius-card: 13px;
+  --mac-radius-ctrl: 9px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+/* Reduced transparency accessibility fallback */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --ios-glass-card: #1B1E28;
+    --ios-glass-elevated: #232836;
+    --m3-glass-card: #1E2230;
+    --m3-glass-high: #262C3D;
+    --win-mica: #1C1F28;
+    --win-layer: #222633;
+    --mac-window: #1D202A;
+    --mac-popover: #222633;
+  }
+}
+
+.os-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.os-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.os-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+}
+/* ==========================================================================
+   NATIVE OS INLINE STATUS & QUIET METADATA (NO AI-STYLE COLORED PILL BADGES)
+   ========================================================================== */
+.ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot.ok { background: #34D399; }
+.status-dot.warn { background: #FBBF24; }
+.status-dot.err { background: #F87171; }
+.status-dot.info { background: #38BDF8; }
+.status-dot.muted { background: rgba(255, 255, 255, 0.36); }
+
+/* Clean borderless inline status indicator (iOS / macOS / Windows / One UI native style) */
+.status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.5px;
+  font-size: 11px;
+  font-weight: 550;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.status-inline::before {
+  content: '';
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-inline.ok { color: rgba(240, 253, 244, 0.9); }
+.status-inline.ok::before { background: #34D399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.65); }
+
+.status-inline.warn { color: #FDE68A; }
+.status-inline.warn::before { background: #FBBF24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.65); }
+
+.status-inline.err { color: #FCA5A5; }
+.status-inline.err::before { background: #F87171; box-shadow: 0 0 6px rgba(248, 113, 113, 0.65); }
+
+.status-inline.info { color: rgba(224, 242, 254, 0.88); }
+.status-inline.info::before { background: #38BDF8; }
+
+.status-inline.muted { color: rgba(226, 232, 240, 0.56); }
+.status-inline.muted::before { background: rgba(226, 232, 240, 0.34); }
+
+/* Quiet typographic metadata (replaces noisy boxed tags like [Win], [BLE], [Bridge], [즐겨찾기]) */
+.meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(235, 240, 252, 0.54);
+  white-space: nowrap;
+  letter-spacing: -0.005em;
+}
+.meta-tag.mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+.meta-tag.accent {
+  color: #FCD34D;
+  font-weight: 600;
+}
+.meta-tag.info {
+  color: #7DD3FC;
+  font-weight: 550;
+}
+
+/* Subtle flat monochrome token chip ONLY for app/whitelist items (zero colored outline) */
+.app-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3.5px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(248, 250, 252, 0.86);
+  white-space: nowrap;
+}
+
+/* Native interactive text-link button (replaces pill CTAs in headers) */
+.native-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-accent-bright);
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: opacity 150ms ease, background 150ms ease;
+}
+.native-link-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   SHARED SLIDERS, SWITCHES, SHEETS, MONETIZATION & AD UI
+   ========================================================================== */
+.tactile-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  outline: none;
+}
+.tactile-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.m3-slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--m3-primary);
+}
+
+.os-switch {
+  width: 44px;
+  height: 26px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  transition: background 180ms ease;
+  flex-shrink: 0;
+}
+.os-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 200ms var(--ease-spring);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.os-switch.on {
+  background: linear-gradient(135deg, #FFBE42, #E68A00);
+  border-color: rgba(255, 224, 150, 0.6);
+}
+.os-switch.on::after { transform: translateX(18px); }
+
+.m3-switch {
+  width: 46px;
+  height: 28px;
+  border: 1.5px solid var(--m3-outline);
+  background: rgba(255, 255, 255, 0.14);
+}
+.m3-switch.on {
+  border-color: var(--m3-primary);
+  background: var(--m3-primary);
+}
+.m3-switch.on::after { background: var(--m3-on-primary); transform: translateX(18px); }
+
+.exec-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.exec-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11.5px;
+}
+.exec-step-row:first-of-type { border-top: none; }
+
+.exec-actions-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.mini-action-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 140ms ease, background 160ms ease;
+}
+.mini-action-btn:active { transform: scale(0.97); }
+.mini-action-btn.accent {
+  background: linear-gradient(145deg, #FFC95C, #E68A00);
+  border-color: rgba(255, 232, 170, 0.55);
+  color: #160D02;
+}
+
+/* Liquid Glass Sheet Modal */
+.mobile-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 14, 0.54);
+  backdrop-filter: blur(10px);
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px;
+}
+
+.mobile-sheet {
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  background: linear-gradient(160deg, rgba(36, 44, 64, 0.86), rgba(16, 20, 32, 0.92));
+  backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: var(--glass-rim), 0 -18px 46px rgba(0, 0, 0, 0.68);
+  border-radius: 28px;
+  padding: 14px 16px 18px;
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.34);
+  margin: 0 auto 12px;
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+.swatch-dot.active { border-color: #fff; transform: scale(1.1); }
+
+/* Respectful Free-Tier Native Ad Slot (Settings / History only — never blocks controls) */
+.ad-slot-glass {
+  border-radius: 16px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ==========================================================================
+   PLATFORM 3: Windows 11 (Fluent Design 2 — Acrylic & Mica Alt Glass)
+   ========================================================================== */
+.win-desktop-stage {
+  font-family: var(--font-windows);
+  width: 100%;
+  max-width: 1060px;
+  min-height: 650px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  /* Moody Windows 11 Bloom-inspired glass-refraction wallpaper */
+  background:
+    radial-gradient(460px 360px at 30% 28%, rgba(56, 189, 248, 0.42), transparent 64%),
+    radial-gradient(500px 380px at 78% 24%, rgba(37, 99, 235, 0.48), transparent 66%),
+    radial-gradient(440px 340px at 76% 80%, rgba(245, 158, 11, 0.34), transparent 64%),
+    radial-gradient(420px 320px at 18% 82%, rgba(16, 185, 129, 0.26), transparent 64%),
+    linear-gradient(135deg, #091224 0%, #101D38 50%, #090F1E 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 34px 82px rgba(0, 0, 0, 0.64);
+}
+
+.win-workspace {
+  flex: 1;
+  padding: 20px 22px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+}
+
+.win-window {
+  flex: 1;
+  min-width: 0;
+  height: 564px;
+  background: var(--win-mica);
+  backdrop-filter: blur(36px) saturate(185%);
+  -webkit-backdrop-filter: blur(36px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--win-radius-win);
+  box-shadow: var(--glass-rim), 0 28px 68px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--win-text);
+}
+
+.win-titlebar {
+  height: 38px;
+  padding: 0 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.win-title-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--win-text-2);
+}
+
+.win-captions { display: flex; height: 100%; }
+.win-cap-btn {
+  width: 44px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--win-text-2);
+  transition: background 120ms ease;
+}
+.win-cap-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.win-cap-btn.close:hover { background: #C42B1C; color: #fff; }
+
+.win-shell-body { flex: 1; min-height: 0; display: flex; }
+
+.win-nav-rail {
+  width: 178px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.win-nav-item {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--win-text-2);
+  position: relative;
+  text-align: left;
+  transition: background 120ms ease, color 120ms ease;
+}
+.win-nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.win-nav-item.active {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.win-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--brand-accent-bright);
+  box-shadow: 0 0 8px var(--brand-accent-bright);
+}
+
+.win-main-pane {
+  flex: 1;
+  min-width: 0;
+  background: var(--win-layer);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-top-left-radius: 10px;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+.win-card {
+  background: var(--win-card);
+  border: 1px solid var(--win-stroke);
+  border-top-color: var(--win-stroke-top);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-radius: var(--win-radius-card);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.win-btn {
+  padding: 6px 12px;
+  border-radius: var(--win-radius-ctrl);
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--win-stroke);
+  border-top-color: var(--win-stroke-top);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.win-btn:hover { background: rgba(255, 255, 255, 0.17); }
+.win-btn.primary {
+  background: linear-gradient(150deg, #FFC95C, #E68A00);
+  color: var(--win-accent-text);
+  border-color: rgba(255, 232, 170, 0.55);
+  font-weight: 650;
+}
+
+/* Windows 11 Acrylic System Tray Flyout */
+.win-tray-flyout {
+  width: 322px;
+  align-self: flex-end;
+  background: linear-gradient(160deg, rgba(42, 50, 68, 0.64), rgba(20, 24, 34, 0.74));
+  backdrop-filter: blur(36px) saturate(195%);
+  -webkit-backdrop-filter: blur(36px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 14px;
+  box-shadow: var(--glass-rim), 0 26px 60px rgba(0, 0, 0, 0.56);
+  padding: 14px;
+  color: var(--win-text);
+  flex-shrink: 0;
+}
+
+.win-taskbar {
+  height: 48px;
+  background: rgba(20, 24, 34, 0.58);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--win-text-2);
+}
+
+.win-taskbar-center { display: flex; align-items: center; gap: 8px; }
+.win-tb-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.win-tb-icon.active {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  position: relative;
+}
+.win-tb-icon.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 14px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--brand-accent-bright);
+}
+
+.win-tray-cluster { display: flex; align-items: center; gap: 10px; }
+.win-tray-badge {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   PLATFORM 4: MacBook (macOS Liquid Glass & Frosted Vibrancy)
+   ========================================================================== */
+.mac-desktop-stage {
+  font-family: var(--font-macos);
+  width: 100%;
+  max-width: 1060px;
+  min-height: 650px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  /* Cupertino Studio Twilight Wallpaper for Liquid Glass refraction */
+  background:
+    radial-gradient(540px 380px at 18% 22%, rgba(245, 158, 11, 0.44), transparent 64%),
+    radial-gradient(520px 380px at 84% 28%, rgba(16, 185, 129, 0.38), transparent 64%),
+    radial-gradient(480px 360px at 56% 86%, rgba(14, 165, 233, 0.34), transparent 64%),
+    linear-gradient(150deg, #0D141F 0%, #161C2B 52%, #0B1018 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 34px 82px rgba(0, 0, 0, 0.64);
+}
+
+.mac-menubar {
+  height: 30px;
+  background: rgba(22, 26, 36, 0.46);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.94);
+  flex-shrink: 0;
+}
+
+.mac-menubar-left,
+.mac-menubar-right { display: flex; align-items: center; gap: 14px; }
+.mac-menubar-item { font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+.mac-menubar-item.bold { font-weight: 700; color: #fff; }
+
+.mac-menubar-extra-btn {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 550;
+  color: #fff;
+}
+
+.mac-workspace {
+  flex: 1;
+  padding: 16px 20px 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.mac-window {
+  flex: 1;
+  min-width: 0;
+  height: 570px;
+  background: var(--mac-window);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--mac-radius-win);
+  box-shadow: var(--glass-rim), 0 30px 72px rgba(0, 0, 0, 0.56);
+  display: flex;
+  overflow: hidden;
+  color: var(--mac-text);
+  margin-top: 10px;
+}
+
+.mac-sidebar {
+  width: 192px;
+  background: var(--mac-sidebar);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mac-traffic-lights {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px 14px;
+}
+.mac-dot { width: 11.5px; height: 11.5px; border-radius: 50%; }
+.mac-dot.red { background: #FF5F57; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.mac-dot.yellow { background: #FEBC2E; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.mac-dot.green { background: #28C840; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+
+.mac-side-group {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--mac-text-3);
+  padding: 8px 8px 4px;
+}
+
+.mac-side-item {
+  width: 100%;
+  padding: 7.5px 10px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mac-text-2);
+  text-align: left;
+  transition: background 140ms ease, color 140ms ease;
+}
+.mac-side-item:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.mac-side-item.active {
+  background: linear-gradient(155deg, rgba(255, 190, 66, 0.28), rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(255, 200, 90, 0.34);
+  color: #FFE4B3;
+}
+
+.mac-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.mac-toolbar {
+  height: 48px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.mac-content { flex: 1; min-height: 0; padding: 16px 18px; overflow-y: auto; }
+
+.mac-card {
+  background: var(--mac-card);
+  border: 1px solid var(--mac-border);
+  box-shadow: var(--glass-rim-subtle);
+  border-radius: var(--mac-radius-card);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.mac-btn {
+  padding: 5.5px 11px;
+  border-radius: var(--mac-radius-ctrl);
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mac-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.mac-btn.primary {
+  background: linear-gradient(150deg, #FFC95C, #E68A00);
+  color: #160D02;
+  border-color: rgba(255, 232, 170, 0.55);
+  font-weight: 650;
+}
+
+/* macOS Liquid Glass Menu Bar Popover */
+.mac-popover-wrap { width: 320px; position: relative; flex-shrink: 0; }
+
+.mac-popover-caret {
+  width: 14px;
+  height: 14px;
+  background: rgba(42, 50, 68, 0.84);
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  transform: rotate(45deg);
+  position: absolute;
+  top: -7px;
+  left: 68px;
+  z-index: 2;
+}
+
+.mac-popover {
+  background: var(--mac-popover);
+  backdrop-filter: blur(36px) saturate(200%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--mac-radius-popover);
+  box-shadow: var(--glass-rim), 0 26px 64px rgba(0, 0, 0, 0.56);
+  padding: 14px;
+  color: var(--mac-text);
+  position: relative;
+  z-index: 3;
+}
+
+/* QR Matrix Preview */
+.qr-box {
+  width: 112px;
+  height: 112px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 1.5px;
+  flex-shrink: 0;
+}
+.qr-px { border-radius: 1px; background: transparent; }
+.qr-px.on { background: #0F1117; }
+
+@media (max-width: 1180px) {
+  .overview-hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-showcase-grid { grid-template-columns: 1fr; }
+  .platform-frame-card.wide { grid-column: span 1; }
+  .single-platform-layout { grid-template-columns: 1fr; }
+  .inspector-sidebar { position: static; }
+}
+@media (max-width: 860px) {
+  .win-workspace, .mac-workspace { flex-direction: column; }
+  .win-tray-flyout, .mac-popover-wrap { width: 100%; }
+  .win-window, .mac-window { width: 100%; height: auto; min-height: 480px; }
+}
