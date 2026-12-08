@@ -1,0 +1,53 @@
+# 수동 실행: iOS·Android 네이티브 빌드(Expo prebuild). 스토어 업로드는 하지 않는다 — 산출물만 아티팩트로 남긴다.
+name: mobile-release
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.21.1, cache: pnpm } # 22.23의 zlib 변경으로 Expo 아이콘 생성(jimp-compact)이 실패함
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @orvenic/mobile exec expo prebuild --platform android --clean --no-install
+        env:
+          EXPO_PUBLIC_RELAY_URL: ${{ vars.RELAY_URL }}
+          EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
+      # 업로드 키는 시크릿에서 복원해 Gradle 주입 속성으로 서명한다. 키가 없으면 실패한다.
+      - name: bundleRelease (signed)
+        working-directory: apps/mobile/android
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          EXPO_PUBLIC_RELAY_URL: ${{ vars.RELAY_URL }}
+          EXPO_PUBLIC_RC_ANDROID_KEY: ${{ vars.RC_ANDROID_KEY }}
+        run: |
+          test -n "$UPLOAD_KEYSTORE_BASE64" || { echo "ANDROID_UPLOAD_KEYSTORE_BASE64 시크릿이 없습니다"; exit 1; }
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
+            -Pandroid.injected.signing.store.password='${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}' \
+            -Pandroid.injected.signing.key.alias='${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}' \
+            -Pandroid.injected.signing.key.password='${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}'
+      - uses: actions/upload-artifact@v4
+        with: { name: android-aab, path: apps/mobile/android/app/build/outputs/bundle/release/*.aab }
+
+  # iOS: 서명 없이 컴파일만 확인한다. 서명·업로드는 Xcode Organizer에서 사람이 한다(RUNBOOK).
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.21.1, cache: pnpm } # 22.23의 zlib 변경으로 Expo 아이콘 생성(jimp-compact)이 실패함
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @orvenic/mobile exec expo prebuild --platform ios --clean
+      - name: xcodebuild (unsigned)
+        working-directory: apps/mobile/ios
+        run: |
+          xcodebuild -workspace ControlUnit.xcworkspace -scheme ControlUnit -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build | tail -40

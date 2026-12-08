@@ -1,0 +1,45 @@
+# 모든 푸시·PR: 타입 검사, 테스트, 빌드. 배포·스토어 업로드는 하지 않는다.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 공용 패키지·릴레이·모바일(웹 데모 번들)
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "./packages/*" --filter @orvenic/cloud-relay --filter @orvenic/mobile run typecheck
+      - run: pnpm --filter "./packages/*" --filter @orvenic/cloud-relay --filter @orvenic/mobile run test
+      - run: pnpm --filter "./packages/*" --filter @orvenic/cloud-relay --filter @orvenic/mobile run build
+
+  # 데스크톱: Rust 단위 테스트 + 폰(TS) ↔ 허브(Rust) 프로토콜 e2e
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @orvenic/desktop run typecheck
+      - run: pnpm --filter @orvenic/desktop run test:rust
+      - run: pnpm --filter @orvenic/desktop run test
+      - run: pnpm --filter @orvenic/desktop run build
