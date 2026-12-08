@@ -1,0 +1,18 @@
+{
+  "name": "orvenic-control-unit",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "pnpm -r --workspace-concurrency=1 run test",
+    "build": "pnpm -r --workspace-concurrency=1 run build",
+    "typecheck": "pnpm -r run typecheck",
+    "dev:preview": "node scripts/dev-preview.mjs",
+    "dev:desktop": "pnpm --filter @orvenic/desktop tauri dev",
+    "dev:relay": "pnpm --filter @orvenic/cloud-relay dev"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
