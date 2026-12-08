@@ -28,8 +28,8 @@ html[data-view='flyout'],
 html[data-view='main'] body,
 html[data-view='flyout'] body {
   height: 100%;
-  /* 반투명 창(기본): OS 흐림(macOS Vibrancy·Windows Mica) 위에 40% 어두운 막만 얹어 뒤가 비치게 한다. */
-  background: rgba(20, 22, 29, 0.4);
+  /* 반투명 창(기본): OS 흐림(macOS Vibrancy·Windows Mica) 위에 30% 어두운 막만 얹어 뒤가 비치게 한다. */
+  background: rgba(20, 22, 29, 0.3);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
