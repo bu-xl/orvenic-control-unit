@@ -25,6 +25,7 @@ pub const DEFAULT_PORT: u16 = 47821;
 const PAIRING_WINDOW: Duration = Duration::from_secs(60);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 const PING_EVERY: Duration = Duration::from_secs(20);
+const CLOSE_GRACE: Duration = Duration::from_secs(1);
 /// 이 시간 동안 아무것도(pong 포함) 오지 않으면 끊긴 것으로 본다.
 const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 const PHONE_REPLY_TIMEOUT: Duration = Duration::from_secs(8);
@@ -526,6 +527,9 @@ impl Hub {
         self.unlink(&link);
         (link.out)(Out::Close);
         let _ = writer.await;
+        // 닫기 프레임을 보낸 뒤 상대의 닫기 응답을 잠깐 받아 준다. 바로 끊으면 Windows는 RST를 보내고,
+        // 상대가 아직 읽지 않은 마지막 메시지(예: 핸드셰이크 거절 사유)까지 버려진다.
+        let _ = tokio::time::timeout(CLOSE_GRACE, async { while let Some(Ok(_)) = source.next().await {} }).await;
     }
 
     // ── 원격 릴레이 (Cloud Sync+) ─────────────────────────────────────────
