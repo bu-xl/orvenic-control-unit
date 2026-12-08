@@ -8,7 +8,8 @@ import { House, Lightbulb, Monitor, Settings as Gear, type LucideIcon } from 'lu
 import { App as Store, t, type MessageKey } from '@orvenic/core';
 import type { Locale } from '@orvenic/protocol';
 import { brand, layoutFor } from '@orvenic/ui-tokens';
-import { createBackend, demoBackend, type MobileBackend } from './backend';
+import { createBackend, type MobileBackend } from './backend';
+import { demoBackend } from './demo';
 import { Computers, Editor, Home, Lights, Settings } from './screens';
 import { Sheets } from './sheets';
 import { Ambient, Btn, c, Icon, styles as s, UiContext, useReduceTransparency, type Ui } from './ui';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { App } from '@orvenic/core';
-import { demoBackend } from '../src/backend';
+import { demoBackend } from '../src/demo';
 
 /** 웹 미리보기(데모)가 화면과 같은 방식으로 스토어를 만들고, 무료 한도와 프리셋 실행이 동작하는지 본다. */
 describe('mobile demo backend', () => {
@@ -30,5 +30,17 @@ describe('mobile demo backend', () => {
     app.setEntitlement(await backend.billing.purchase('pro'));
     expect(app.startDraft().ok).toBe(true);
     detach();
+  });
+});
+
+/** 웹(backend.ts)과 iOS·Android(backend.native.ts)는 같은 이름으로 불린다. 한쪽에만 있는 내보내기는 기기에서만 터진다. */
+describe('platform backend files', () => {
+  it('export the same names', async () => {
+    const { readFileSync } = await import('node:fs');
+    const names = (file: string) =>
+      [...readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').matchAll(/^export (?:async function|function|const|class) (\w+)|^export (?:type )?\{([^}]+)\}/gm)]
+        .flatMap((m) => (m[1] ? [m[1]] : (m[2] ?? '').split(',').map((s) => s.trim().replace(/^type /, ''))))
+        .sort();
+    expect(names('backend.native.ts')).toEqual(names('backend.ts'));
   });
 });
